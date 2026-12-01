@@ -17,7 +17,6 @@ namespace DynamicIsland;
 public partial class MainWindow
 {
     private bool _tucked;
-    private double? _untuckTop;
     private DispatcherTimer? _tuckTimer, _lineHover, _lineWatch;
     private int _lineAway;
 
@@ -42,10 +41,9 @@ public partial class MainWindow
 
     private void TuckNow()
     {
-        if (!_settings.LineMode || _hidden || !IsLoaded || _mode != Mode.Compact || _dragging || _editMode || _pinnedOpen || _menusOpen > 0) return;
+        if (!_settings.LineMode || _edge is not (Edge.Free or Edge.Top) || _hidden || !IsLoaded || _mode != Mode.Compact || _dragging || _editMode || _pinnedOpen || _menusOpen > 0) return;
         if (CursorOnIsland()) { ScheduleTuck(); return; }   // still under the cursor: look again shortly
         _tucked = true;
-        _untuckTop = Top;
         HideIsland(animate: true);
     }
 

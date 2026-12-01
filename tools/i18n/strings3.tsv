@@ -870,6 +870,14 @@ Alt+Space занят другой программой — работает Ctrl
 Своё место для каждой программы	Its own place for each program	Своє місце для кожної програми	Su propio lugar para cada programa	Eigener Platz für jedes Programm	Um lugar próprio para cada programa	为每个程序记住位置
 Передвиньте остров, пока программа впереди, — он запомнит это место и будет сам уезжать туда, когда она впереди. «Выровнять по центру» в меню острова возвращает этой программе обычное место.	Move the island while a program is in front and it remembers that place, floating there by itself whenever that program is in front. "Align to center" in the island's menu gives that program back the usual place.	Пересуньте острів, поки програма попереду, — він запам'ятає це місце й сам їхатиме туди, коли вона попереду. «Вирівняти по центру» в меню острова повертає цій програмі звичайне місце.	Mueve la isla mientras un programa está delante y recordará ese sitio: irá allí sola cada vez que ese programa esté delante. «Centrar» en el menú de la isla le devuelve a ese programa el lugar habitual.	Verschieb die Insel, während ein Programm vorne ist – sie merkt sich den Platz und gleitet von selbst dorthin, sobald das Programm vorne ist. „Zentrieren“ im Inselmenü gibt diesem Programm den üblichen Platz zurück.	Mova a ilha enquanto um programa está na frente e ela lembra esse lugar, indo para lá sozinha sempre que ele estiver na frente. «Centralizar» no menu da ilha devolve a esse programa o lugar habitual.	在某个程序位于前台时移动岛屿，它会记住这个位置，之后该程序在前台时会自动移过去。岛屿菜单中的“居中对齐”会让该程序恢复默认位置。
 Яндекс Музыка	Yandex Music	Яндекс Музика	Yandex Music	Yandex Music	Yandex Music	Yandex 音乐
+Сбоку	On a side	Збоку	En un lado	Seitlich	Na lateral	侧边
+Стоит вдоль левого или правого края	Stands along the left or right edge	Стоїть уздовж лівого або правого краю	Se coloca a lo largo del borde izquierdo o derecho	Steht am linken oder rechten Rand	Fica ao longo da borda esquerda ou direita	沿屏幕左侧或右侧边缘竖立
+У панели задач	On the taskbar	На панелі завдань	En la barra de tareas	An der Taskleiste	Na barra de tarefas	贴在任务栏上
+Стоит прямо в панели задач, в свободном месте	Sits right in the taskbar, in its free space	Стоїть просто в панелі завдань, у вільному місці	Se coloca dentro de la barra de tareas, en su espacio libre	Sitzt direkt in der Taskleiste, im freien Bereich	Fica dentro da barra de tarefas, no espaço livre	直接放在任务栏的空白处
+Положение	Position	Положення	Posición	Position	Posição	位置
+Сверху у края	At the top edge	Зверху біля краю	En el borde superior	Am oberen Rand	Na borda superior	顶部边缘
+Слева	On the left	Ліворуч	A la izquierda	Links	À esquerda	左侧
+На панели задач	On the taskbar	На панелі завдань	En la barra de tareas	Auf der Taskleiste	Na barra de tarefas	任务栏上
 Стиль движения	Motion style	Стиль руху	Estilo de movimiento	Bewegungsstil	Estilo de movimento	动效风格
 Плавный	Smooth	Плавний	Suave	Weich	Suave	流畅
 Классический	Classic	Класичний	Clásico	Klassisch	Clássico	经典
