@@ -553,6 +553,9 @@ public partial class MainWindow
 
     // ---------------------------------------------------------------- iOS-like transitions
 
+    /// <summary>The smooth (HyperIsland-like) motion style: see <see cref="Settings.MotionStyle"/>.</summary>
+    private bool Smooth => _settings.MotionStyle != "classic";
+
     /// <summary>Appear: spring scale-up from <paramref name="fromScale"/>, optional slide, un-blur, fade in.</summary>
     private void Reveal(FrameworkElement el, double fromScale = 0.94, double slideX = 0, int delayMs = 0)
     {
@@ -578,6 +581,9 @@ public partial class MainWindow
             BeginTime = begin,
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         });
+
+        // smooth style: no blur (an animated blur over a whole page on a see-through window is what drops frames)
+        if (Smooth || Lite) { el.Effect = null; return; }
 
         // content comes into focus: soft first, sharp only at rest
         var blur = new BlurEffect { Radius = 18, RenderingBias = RenderingBias.Performance };
@@ -610,13 +616,13 @@ public partial class MainWindow
     {
         if (Services.Motion.Reduced) { el.BeginAnimation(OpacityProperty, null); el.Opacity = 0; done(); return; }
         var st = MorphScale(el);
-        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140)) { EasingFunction = CssEase };
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(Smooth ? 160 : 140)) { EasingFunction = CssEase };
         fade.Completed += (_, _) => done();
         el.BeginAnimation(OpacityProperty, fade);
-        var shrink = new DoubleAnimation(0.9, TimeSpan.FromMilliseconds(200)) { EasingFunction = CssEase };
+        var shrink = new DoubleAnimation(Smooth ? 0.96 : 0.9, TimeSpan.FromMilliseconds(Smooth ? 240 : 200)) { EasingFunction = CssEase };
         st.BeginAnimation(ScaleTransform.ScaleXProperty, shrink);
         st.BeginAnimation(ScaleTransform.ScaleYProperty, shrink);
-        if (Lite) { el.Effect = null; return; }
+        if (Lite || Smooth) { el.Effect = null; return; }
         var blur = new BlurEffect { Radius = 0, RenderingBias = RenderingBias.Performance };
         el.Effect = blur;
         blur.BeginAnimation(BlurEffect.RadiusProperty, new DoubleAnimation(0, 6, TimeSpan.FromMilliseconds(140)) { EasingFunction = CssEase });
@@ -631,12 +637,13 @@ public partial class MainWindow
         el.Visibility = Visibility.Visible;
         if (Services.Motion.Reduced) { el.BeginAnimation(OpacityProperty, null); el.Opacity = 1; el.Effect = null; return; }
         var st = MorphScale(el);
-        var begin = TimeSpan.FromMilliseconds(90);
-        el.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(350)) { BeginTime = begin, EasingFunction = CssEase });
-        var grow = new DoubleAnimation(0.9, 1, TimeSpan.FromMilliseconds(600)) { BeginTime = begin, EasingFunction = ContentEase };
+        // smooth: the new content waits a little longer for the shape to open, then glides in from closer to full size
+        var begin = TimeSpan.FromMilliseconds(Smooth ? 110 : 90);
+        el.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(Smooth ? 380 : 350)) { BeginTime = begin, EasingFunction = CssEase });
+        var grow = new DoubleAnimation(Smooth ? 0.95 : 0.9, 1, TimeSpan.FromMilliseconds(Smooth ? 650 : 600)) { BeginTime = begin, EasingFunction = ContentEase };
         st.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         st.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-        if (Lite) { el.Effect = null; return; }
+        if (Lite || Smooth) { el.Effect = null; return; }
         var blur = new BlurEffect { Radius = 6, RenderingBias = RenderingBias.Performance };
         el.Effect = blur;
         var unblur = new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(350)) { BeginTime = begin, EasingFunction = CssEase };
@@ -667,6 +674,7 @@ public partial class MainWindow
             st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.97, dur));
             st.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.97, dur));
         }
+        if (Smooth || Lite) { el.Effect = null; return; }
         var blur = new BlurEffect { Radius = 0, RenderingBias = RenderingBias.Performance };
         el.Effect = blur;
         blur.BeginAnimation(BlurEffect.RadiusProperty, new DoubleAnimation(0, 14, dur));

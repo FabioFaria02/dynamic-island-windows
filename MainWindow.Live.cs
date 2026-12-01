@@ -334,7 +334,7 @@ public partial class MainWindow
             var msg = m;
             // the smart island holds messages while you type and shows them at the first pause
             WhenNotTyping(() => ShowToast(msg.Logo != null ? "" : "", msg.Title, string.IsNullOrEmpty(msg.Body) ? msg.App : msg.Body,
-                () => FocusApp(msg.App), badge, ms: 5000, keep: true));
+                () => FocusApp(msg.App), badge, ms: 6000, keep: true, app: msg.App, actions: MessageActions(msg)));
         }
     }
 

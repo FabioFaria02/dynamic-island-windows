@@ -175,20 +175,45 @@
         </Grid>
 
         <!-- ================= TOAST ================= -->
-        <Grid x:Name="ToastView" Height="58" VerticalAlignment="Top" Margin="12,0,18,0" Visibility="Collapsed"
+        <!-- A notice. Short answers ("Copied") stay a slim 58 px pill; notifications (messages, timers, reminders) become
+             a card: the app's icon, "App · now", the title, two lines of text, buttons, a close cross and a thin line
+             running down the time it stays (the cursor on it holds it). -->
+        <Grid x:Name="ToastView" MinHeight="58" VerticalAlignment="Top" Margin="12,0,14,0" Visibility="Collapsed"
               Opacity="0" Cursor="Hand" MouseLeftButtonUp="Toast_Click" Background="Transparent">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-          </Grid.ColumnDefinitions>
-          <Border x:Name="ToastBadge" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource ChipBg}">
-            <TextBlock x:Name="ToastIcon" FontFamily="{StaticResource IconFont}" FontSize="15"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
-          <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-            <TextBlock x:Name="ToastTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-            <TextBlock x:Name="ToastText" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
-          </StackPanel>
+          <Grid x:Name="ToastBody" VerticalAlignment="Center" Margin="0,9,0,9">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="ToastBadge" Width="38" Height="38" CornerRadius="19" VerticalAlignment="Center"
+                    Background="{DynamicResource ChipBg}">
+              <TextBlock x:Name="ToastIcon" FontFamily="{StaticResource IconFont}" FontSize="15"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center">
+              <TextBlock x:Name="ToastApp" FontSize="11" Foreground="{DynamicResource Fg2}" TextTrimming="CharacterEllipsis"
+                         Margin="0,0,0,1" Visibility="Collapsed"/>
+              <TextBlock x:Name="ToastTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="ToastText" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Button x:Name="ToastClose" Grid.Column="2" Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="9"
+                    Content="&#xE711;" VerticalAlignment="Top" Margin="0,-2,-4,0" Click="ToastClose_Click"
+                    ToolTip="Закрыть" Visibility="Collapsed"/>
+            <WrapPanel x:Name="ToastActions" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="12,8,0,0"
+                       Visibility="Collapsed"/>
+            <Border x:Name="ToastTrack" Grid.Row="2" Grid.ColumnSpan="3" Height="2" CornerRadius="1" Margin="2,10,2,0"
+                    Background="{DynamicResource TrackBg}" Visibility="Collapsed">
+              <Border Background="{DynamicResource Fg2}" CornerRadius="1" RenderTransformOrigin="0,0.5">
+                <Border.RenderTransform><ScaleTransform x:Name="ToastProgress"/></Border.RenderTransform>
+              </Border>
+            </Border>
+          </Grid>
         </Grid>
 
         <!-- ================= CLAUDE CODE ================= -->
@@ -1116,6 +1141,17 @@
                       </Border>
                     </DockPanel>
                     <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Стиль движения" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal">
+                          <RadioButton x:Name="MotionSmooth" Style="{StaticResource Segment}" GroupName="Motion" Content="Плавный" Checked="Motion_Checked"/>
+                          <RadioButton x:Name="MotionClassic" Style="{StaticResource Segment}" GroupName="Motion" Content="Классический" Checked="Motion_Checked"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-2,0,6"
+                               Text="Плавный: мягкие пружины без размытия и частота кадров вашего экрана (120/144 Гц). Частота применяется после перезапуска."/>
+                    <DockPanel Margin="0,0,0,6">
                       <TextBlock Text="Иконки страниц" FontSize="12.5" VerticalAlignment="Center"/>
                       <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
                         <StackPanel Orientation="Horizontal">
@@ -1211,6 +1247,9 @@
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <CheckBox x:Name="HoverSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Раскрывать при наведении"/>
+                    <CheckBox x:Name="LineModeSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Режим линии"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
+                               Text="В покое остров прячется в тонкую линию у верхнего края. Наведите на неё курсор — остров раскроется, уведите — сразу свернётся. Уведомления по-прежнему появляются."/>
                     <CheckBox x:Name="YieldSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уступать курсору"/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
                                Text="Курсор пролетает по острову (в игре, по пути к вкладкам) — остров становится прозрачным и пропускает клики к окну под ним. Задержите на нём курсор или упритесь в верхний край — и он вернётся. В играх на весь экран не мешает совсем."/>

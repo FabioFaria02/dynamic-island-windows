@@ -831,6 +831,7 @@ public partial class MainWindow
         FadeSwitch.IsChecked = _settings.BottomFade;
         BounceSwitch.IsChecked = _settings.Bouncy;
         (_settings.FastAnimations ? SpeedFast : SpeedNormal).IsChecked = true;
+        (_settings.MotionStyle == "classic" ? MotionClassic : MotionSmooth).IsChecked = true;
         (_settings.TabIcons == "always" ? IconsAlways : IconsHover).IsChecked = true;
         foreach (RadioButton chip in AuraChips.Children)
             chip.IsChecked = (string)chip.Tag == _settings.Aura;
@@ -893,6 +894,14 @@ public partial class MainWindow
         if (_settingsLoading || SpeedFast == null) return;
         _settings.FastAnimations = SpeedFast.IsChecked == true;
         _settings.Save();
+    }
+
+    private void Motion_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_settingsLoading || MotionClassic == null) return;
+        _settings.MotionStyle = MotionClassic.IsChecked == true ? "classic" : "smooth";
+        _settings.Save();
+        Reveal(SettingsSections, 0.97, 0, 0);   // show what it feels like
     }
 
     private void Icons_Checked(object sender, RoutedEventArgs e)

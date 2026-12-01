@@ -1147,5 +1147,13 @@
  "Курсор пролетает по острову (в игре, по пути к вкладкам) — остров становится прозрачным и пропускает клики к окну под ним. Задержите на нём курсор или упритесь в верхний край — и он вернётся. В играх на весь экран не мешает совсем.": "Fliegt der Mauszeiger über die Insel (in einem Spiel, auf dem Weg zu den Tabs), wird sie durchsichtig und lässt Klicks zum Fenster darunter durch. Lass den Zeiger auf ihr ruhen oder schieb ihn an den oberen Rand, dann kommt sie zurück. In Vollbildspielen stört sie gar nicht.",
  "Своё место для каждой программы": "Eigener Platz für jedes Programm",
  "Передвиньте остров, пока программа впереди, — он запомнит это место и будет сам уезжать туда, когда она впереди. «Выровнять по центру» в меню острова возвращает этой программе обычное место.": "Verschieb die Insel, während ein Programm vorne ist – sie merkt sich den Platz und gleitet von selbst dorthin, sobald das Programm vorne ist. „Zentrieren“ im Inselmenü gibt diesem Programm den üblichen Platz zurück.",
- "Яндекс Музыка": "Yandex Music"
+ "Яндекс Музыка": "Yandex Music",
+ "Стиль движения": "Bewegungsstil",
+ "Плавный": "Weich",
+ "Классический": "Klassisch",
+ "Плавный: мягкие пружины без размытия и частота кадров вашего экрана (120/144 Гц). Частота применяется после перезапуска.": "Weich: sanfte Federn ohne Unschärfe, mit der Bildrate deines Bildschirms (120/144 Hz). Die Bildrate gilt nach einem Neustart.",
+ "Режим линии": "Linienmodus",
+ "В покое остров прячется в тонкую линию у верхнего края. Наведите на неё курсор — остров раскроется, уведите — сразу свернётся. Уведомления по-прежнему появляются.": "Im Ruhezustand wird die Insel zu einer dünnen Linie am oberen Rand. Zeiger darauf – sie öffnet sich; Zeiger weg – sie schließt sofort. Benachrichtigungen erscheinen weiterhin.",
+ "Копировать код {0}": "Code {0} kopieren",
+ "Код скопирован": "Code kopiert"
 }

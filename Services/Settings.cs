@@ -169,6 +169,13 @@ public sealed class Settings
     /// <summary>Panels land with a small springy hop.</summary>
     public bool Bouncy { get; set; } = true;
     public bool FastAnimations { get; set; }
+    /// <summary>
+    /// "smooth": HyperIsland-like motion — softer, slightly longer springs that settle without a wobble, and content
+    /// that cross-fades without blur (blur on a see-through window is what drops frames). "classic": the original feel.
+    /// </summary>
+    public string MotionStyle { get; set; } = "smooth";
+    /// <summary>Folded, the island tucks away into a thin line at the top edge; the cursor on the line opens it.</summary>
+    public bool LineMode { get; set; }
     /// <summary>Header: "hover" = page dots that turn into icons under the cursor, "always" = icons.</summary>
     public string TabIcons { get; set; } = "hover";
     public int Version { get; set; }

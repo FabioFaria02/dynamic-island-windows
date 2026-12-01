@@ -56,11 +56,46 @@ public partial class App : Application
         int langArg = Array.IndexOf(e.Args, "--lang");
         Loc.Init(langArg >= 0 && langArg + 1 < e.Args.Length ? e.Args[langArg + 1] : settings.Language);
         Theme.Apply(settings.DarkTheme, settings.IslandColor, settings.GlassOpacity, settings.AccentColor);
+        MatchDisplayRefresh(settings);
 
         var window = new MainWindow(e.Args);
         MainWindow = window;
         window.Closed += (_, _) => Shutdown();
         window.Show();
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")] private static extern int GetDeviceCaps(IntPtr dc, int index);
+
+    /// <summary>
+    /// WPF runs every animation at 60 frames a second unless told otherwise, so on a 120/144 Hz screen the island moved
+    /// at half the screen's rate and looked choppy next to everything else. In the smooth style, animations ask for the
+    /// screen's own rate (Windows never draws faster than the screen, so a 60 Hz one is unchanged). Timelines that set
+    /// their own lower rate (the clock hand, slow waves) keep it.
+    /// </summary>
+    private static void MatchDisplayRefresh(Settings settings)
+    {
+        if (settings.MotionStyle == "classic" || settings.LiteGraphics == true) return;
+        int hz = 60;
+        try
+        {
+            var dc = GetDC(IntPtr.Zero);
+            if (dc != IntPtr.Zero)
+            {
+                hz = GetDeviceCaps(dc, 116);   // VREFRESH
+                ReleaseDC(IntPtr.Zero, dc);
+            }
+        }
+        catch { /* keep 60 */ }
+        if (hz <= 60) return;   // 0 or 1 = "the hardware's default": nothing to gain
+        try
+        {
+            System.Windows.Media.Animation.Timeline.DesiredFrameRateProperty.OverrideMetadata(
+                typeof(System.Windows.Media.Animation.Timeline), new FrameworkPropertyMetadata { DefaultValue = (int?)Math.Min(hz, 165) });
+            Log.Write($"motion: animations at {Math.Min(hz, 165)} fps (screen {hz} Hz)");
+        }
+        catch (Exception ex) { Log.Write("motion: frame rate: " + ex.Message); }
     }
 
     /// <summary>A test, picture or demo run (--run, --cover, --snapshot…): it must not touch the user's state.</summary>

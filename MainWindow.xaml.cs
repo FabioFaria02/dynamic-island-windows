@@ -106,6 +106,7 @@ public partial class MainWindow : Window
             if (_mode == Mode.Command) CloseCommandBar();
         };
         Loaded += async (_, _) => await OnLoadedAsync(args);
+        Loaded += (_, _) => ScheduleTuck(1500);   // line mode: shown for a moment at start, then into the line
         Closing += (_, _) => Shutdown();
         // Windows is shutting down / the user signs out: close properly instead of being killed
         Application.Current.SessionEnding += (_, _) => { if (!_shutDown) Close(); };
@@ -3733,6 +3734,14 @@ public partial class MainWindow : Window
     {
         double k = _settings.FastAnimations ? 1.65 : 1, c = Math.Sqrt(k);
         double wk = 380 * k, wc = 24 * c, hk = 300 * k * (grow ? 1 : 1.3), hc = 22 * c;
+        if (Smooth)
+        {
+            // HyperIsland-like: about 0.45 s to settle (instead of 0.3 s), nearly critically damped (ζ 0.86 wide,
+            // 0.9 tall): it glides into place with a hint of give, no visible wobble. Shrinking stays a little quicker.
+            wk = 210 * k; hk = 175 * k * (grow ? 1 : 1.25);
+            wc = 2 * 0.86 * Math.Sqrt(wk);
+            hc = 2 * 0.9 * Math.Sqrt(hk);
+        }
         if (!_settings.Bouncy || Services.Motion.Reduced) { wc = 2 * Math.Sqrt(wk); hc = 2 * Math.Sqrt(hk); }
         _w.Stiffness = wk; _w.Damping = wc;
         _h.Stiffness = hk; _h.Damping = hc;
@@ -3742,7 +3751,7 @@ public partial class MainWindow : Window
     private void MorphPush(bool grow)
     {
         if (Services.Motion.Reduced) return;
-        _press.Velocity -= grow ? 160 : 100;
+        _press.Velocity -= (grow ? 160 : 100) * (Smooth ? 0.45 : 1);   // smooth: a soft breath, not a thump
         StartRendering();
     }
 
@@ -3798,7 +3807,12 @@ public partial class MainWindow : Window
                 return new Size(page.Width + 28, 10 + 32 + 10 + page.DesiredSize.Height + 14);
             }
             case Mode.Toast:
-                return new Size(Math.Clamp(ToastWidth(), 260, 420), 58);
+            {
+                // a notification card is a steady width (its text wraps to two lines); a short answer hugs its text
+                double w = _toastRich ? 384 : Math.Clamp(ToastWidth(), 260, 420);
+                ToastView.Measure(new Size(w, double.PositiveInfinity));
+                return new Size(w, Math.Max(58, Math.Ceiling(ToastView.DesiredSize.Height)));
+            }
             case Mode.Claude:
             {
                 ClaudeView.Measure(new Size(ClaudeView.Width, double.PositiveInfinity));
@@ -3852,7 +3866,7 @@ public partial class MainWindow : Window
         {
             var to = TargetSize(mode);
             MorphPush(grow: to.Width * to.Height > _w.Target * _h.Target);
-            if (mode != Mode.Compact) PlayChromatic(mode == Mode.Toast ? 5 : 8); // the "print" shimmer when it opens
+            if (mode != Mode.Compact && !Smooth) PlayChromatic(mode == Mode.Toast ? 5 : 8); // the "print" shimmer when it opens (a shader pass every frame: not in the smooth style)
             MorphIn(views[mode]);
             Kick(mode == Mode.Compact ? 2.5 : 3.5);
         }
@@ -3865,6 +3879,14 @@ public partial class MainWindow : Window
         MorphTo(TargetSize(mode));
         UpdateEyesVisibility();
         ApplyGlass();
+
+        // line mode: folded, it goes back into the line; open, it folds as soon as the cursor leaves
+        if (mode == Mode.Compact) ScheduleTuck();
+        else
+        {
+            CancelTuck();
+            if (mode == Mode.Expanded) StartLineWatch();
+        }
     }
 
     private void Expand()
@@ -3896,6 +3918,8 @@ public partial class MainWindow : Window
     {
         if (_editMode) return;   // its size is being changed: it stays folded
         _collapseDelay.Stop();
+        CancelTuck();
+        if (_mode == Mode.Toast) HoldToastProgress();   // reading it: it waits
         _shrinkTimer.Stop();
         GrowWindow();   // room to open, before anything moves (resizing mid-animation would stutter)
         if (_mode == Mode.Compact && !_dragging) PrecaptureFrost(TargetSize(Mode.Expanded));   // and the glass's picture for the open size
@@ -3912,9 +3936,18 @@ public partial class MainWindow : Window
         Release();
         _expandDelay.Stop();
         if (!_dragging) Unsquish(0);
+        // line mode: the user asked for it to close as soon as the cursor leaves
+        _collapseDelay.Interval = TimeSpan.FromMilliseconds(_settings.LineMode ? 110 : 300);
         if (_mode is Mode.Expanded && !CursorOnIsland()) _collapseDelay.Start();
+        if (_mode is Mode.Compact) ScheduleTuck();
         if (_mode is Mode.Drop && _dropped.Length > 0) _collapseDelay.Start();
-        if (_mode == Mode.Toast && !_toastTimer.IsEnabled) _toastTimer.Start();
+        if (_mode == Mode.Toast)
+        {
+            // the cursor held the notice: it gets its full time again from now
+            _toastTimer.Stop();
+            _toastTimer.Start();
+            RunToastProgress();
+        }
     }
 
     /// <summary>
@@ -4158,6 +4191,7 @@ public partial class MainWindow : Window
 
     private void ToggleHidden()
     {
+        if (_tucked) { ShowIsland(); ScheduleTuck(2500); return; }   // line mode: a look, then back into the line
         if (_hidden) ShowIsland(); else HideIsland(animate: true);
     }
 
@@ -4166,23 +4200,29 @@ public partial class MainWindow : Window
         if (_hidden && animate) return;
         if (_mode != Mode.Compact && _mode != Mode.Claude) SetMode(Mode.Compact);
         _hidden = true;
+        CancelTuck();
         if (_yield.Reset()) StopYield(reopen: false);   // the gaze loop rests while hidden: the handle would stay see-through
         UpdateAuraVisibility();
         _posActive = false;
-        _settings.Hidden = true;
-        if (_placeOwner == null)   // at a program's place: that one is kept already, the usual one stays
+        if (!_tucked)   // line mode tucking it away is not the user hiding it: nothing to remember
         {
-            if (Top > SystemParameters.VirtualScreenTop + 1) _settings.Top = Top; // remember where it was
-            _settings.CenterX = Left + Width / 2;
+            _settings.Hidden = true;
+            if (_placeOwner == null)   // at a program's place: that one is kept already, the usual one stays
+            {
+                if (Top > SystemParameters.VirtualScreenTop + 1) _settings.Top = Top; // remember where it was
+                _settings.CenterX = Left + Width / 2;
+            }
+            _settings.Save();
         }
-        _settings.Save();
 
         void Finish()
         {
             Island.Visibility = Visibility.Hidden;
             MoveWindow(Left, MonitorTop());
+            ApplyHandleLook();
             Handle.Visibility = Visibility.Visible;
-            Reveal(Handle, 0.6, 0);
+            if (_tucked) Handle.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
+            else Reveal(Handle, 0.6, 0);
         }
 
         if (!animate) { Finish(); return; }
@@ -4203,10 +4243,16 @@ public partial class MainWindow : Window
     private void ShowIsland()
     {
         if (!_hidden) return;
+        bool tucked = _tucked;
+        _tucked = false;
+        _lineHover?.Stop();
         _hidden = false;
         UpdateAuraVisibility();
-        _settings.Hidden = false;
-        _settings.Save();
+        if (!tucked)
+        {
+            _settings.Hidden = false;
+            _settings.Save();
+        }
 
         Handle.Visibility = Visibility.Collapsed;
         if (_settings.PlacePerApp)   // another program may have come to the front meanwhile
@@ -4215,7 +4261,7 @@ public partial class MainWindow : Window
             var (cx, top) = PlaceOf(_placeOwner);
             MoveWindow(cx - Width / 2, top);
         }
-        else MoveWindow(Left, _settings.Top ?? MonitorTop());
+        else MoveWindow(Left, tucked && _untuckTop is { } back ? back : _settings.Top ?? MonitorTop());
         ClampPosition();
         Island.Visibility = Visibility.Visible;
         _y.Snap(-(Island.ActualHeight + IslandTopMargin + 30));
@@ -4241,6 +4287,7 @@ public partial class MainWindow : Window
 
     private void Handle_MouseEnter(object sender, MouseEventArgs e)
     {
+        if (_tucked) { LineHoverEnter(); return; }
         var ease = new SpringEase { DampingRatio = 0.55 };
         HandlePill.BeginAnimation(WidthProperty, new DoubleAnimation(84, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });
         HandlePill.BeginAnimation(HeightProperty, new DoubleAnimation(9, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });
@@ -4250,6 +4297,7 @@ public partial class MainWindow : Window
     private void Handle_MouseLeave(object sender, MouseEventArgs e)
     {
         _handlePressed = false;
+        if (_tucked) { LineHoverLeave(); return; }
         var ease = new SpringEase { DampingRatio = 0.6 };
         HandlePill.BeginAnimation(WidthProperty, new DoubleAnimation(56, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });
         HandlePill.BeginAnimation(HeightProperty, new DoubleAnimation(6, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });
@@ -4258,6 +4306,7 @@ public partial class MainWindow : Window
 
     private void Handle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (_tucked) { OpenFromLine(); e.Handled = true; return; }
         _handlePressed = true;
         _handlePressY = CursorDip().Y;
         Handle.CaptureMouse();
@@ -4486,7 +4535,11 @@ public partial class MainWindow : Window
 
     /// <param name="keep">A notification (a message, Claude, a timer, a download…), not an answer to what the user just
     /// did: it also goes on the Home page's stack, shown or not.</param>
-    public void ShowToast(string glyph, string title, string? text, Action? onClick = null, Brush? badge = null, int ms = 2600, bool keep = false)
+    /// <param name="app">The program it came from: shown above the title ("Telegram · now"), and the badge becomes its
+    /// rounded-square icon.</param>
+    /// <param name="actions">Buttons on the card (the first one is the accented one). Each closes the notice after it runs.</param>
+    public void ShowToast(string glyph, string title, string? text, Action? onClick = null, Brush? badge = null, int ms = 2600, bool keep = false,
+        string? app = null, IReadOnlyList<(string Label, Action Run)>? actions = null)
     {
         Views.NotificationStack.Item? kept = null;
         if (keep)
@@ -4494,6 +4547,7 @@ public partial class MainWindow : Window
             kept = new(glyph, badge, title, text, DateTime.Now, onClick);
             HomeMissed.Add(kept);
         }
+        if (_tucked) ShowIsland();   // line mode: a notification brings the island down while it is shown
         if (_mode == Mode.Claude || _hidden) return;
         // the island is open: the notice goes beside it, the open island stays as it is (folding it for a notice
         // threw away what the user was doing there)
@@ -4513,11 +4567,13 @@ public partial class MainWindow : Window
             return;
         }
         _toastKept = kept;
+        _toastRich = keep || app != null || actions is { Count: > 0 };
         ToastIcon.Text = glyph;
         ToastTitle.Text = title;
         ToastText.Text = text ?? "";
         ToastText.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         if (badge != null) ToastBadge.Background = badge; else ToastBadge.SetResourceReference(Border.BackgroundProperty, "ChipBg");
+        FillToastCard(app, badge is ImageBrush, actions);
         _toastAction = onClick;
         Character.Cheer();
         MenuBuddy.Cheer();
@@ -4528,6 +4584,7 @@ public partial class MainWindow : Window
         _toastTimer.Stop();
         _toastTimer.Interval = TimeSpan.FromMilliseconds(ms);
         _toastTimer.Start();
+        RunToastProgress();
     }
 
     private void Toast_Click(object sender, MouseButtonEventArgs e)
