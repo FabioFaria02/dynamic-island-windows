@@ -13,6 +13,13 @@ public sealed class WidgetTodo
     public bool Done { get; set; }
 }
 
+/// <summary>An STCP stop to follow and, optionally, only some of its lines ("702, 701").</summary>
+public sealed class StcpStopPick
+{
+    public string Stop { get; set; } = "";
+    public string Lines { get; set; } = "";
+}
+
 public sealed class Reminder
 {
     public string Title { get; set; } = "";
@@ -200,6 +207,13 @@ public sealed class Settings
     public int StcpAlertMinutes { get; set; } = 5;
     /// <summary>When to follow the stop, "07:30-09:30" (several with commas); empty = always.</summary>
     public string StcpHours { get; set; } = "";
+    /// <summary>More stops to follow, each with its own lines (the first one is <see cref="StcpStop"/>).</summary>
+    public List<StcpStopPick> StcpMoreStops { get; set; } = [];
+    /// <summary>Where the next bus shows: "side" = a little island of its own beside the main one, "island" = in the
+    /// main pill (instead of the character), "off".</summary>
+    public string StcpPlace { get; set; } = "side";
+    /// <summary>When it shows: "hours" = only in <see cref="StcpHours"/>, "always".</summary>
+    public string StcpShowWhen { get; set; } = "hours";
     /// <summary>Bluetooth devices: a notice when one connects (with its battery) and when its battery runs low.</summary>
     public bool BluetoothBattery { get; set; } = true;
     /// <summary>The next buses on the island's Home tab (when a stop is set).</summary>
@@ -289,6 +303,8 @@ public sealed class Settings
     public string Language { get; set; } = "";
     /// <summary>Look for a newer release on GitHub now and then.</summary>
     public bool AutoUpdateCheck { get; set; } = true;
+    /// <summary>A newer release installs by itself at a quiet moment (no click on the notice needed).</summary>
+    public bool AutoInstallUpdates { get; set; } = true;
     /// <summary>Apps pinned to the row at the bottom of Home.</summary>
     public List<string> DockApps { get; set; } = [];
     public bool HomeApps { get; set; } = true;

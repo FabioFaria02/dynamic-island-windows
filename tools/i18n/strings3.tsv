@@ -932,3 +932,24 @@ Blip открыт	Blip is open	Blip відкрито	Blip abierto	Blip geöffnet
 Сияющее стекло	Aurora glass	Сяйне скло	Cristal aurora	Auroraglas	Vidro Aurora	极光玻璃
 Сияющее стекло · роза	Aurora glass · rose	Сяйне скло · троянда	Cristal aurora · rosa	Auroraglas · Rosé	Vidro Aurora · rosa	极光玻璃 · 玫瑰
 Сияющее стекло · светлое	Aurora glass · light	Сяйне скло · світле	Cristal aurora · claro	Auroraglas · hell	Vidro Aurora · claro	极光玻璃 · 浅色
+Автобус рядом с островом	Bus beside the island	Автобус поруч з островом	Autobús junto a la isla	Bus neben der Insel	Autocarro ao lado da ilha	灵动岛旁显示公交
+Автобус скрыт	Bus hidden	Автобус приховано	Autobús oculto	Bus ausgeblendet	Autocarro escondido	已隐藏公交
+{0} остановки	{0} stops	{0} зупинки	{0} paradas	{0} Haltestellen	{0} paragens	{0} 个站点
+Код остановки, например CF2	Stop code, e.g. CF2	Код зупинки, наприклад CF2	Código de parada, p. ej. CF2	Haltestellencode, z. B. CF2	Código da paragem, ex.: CF2	站点代码，如 CF2
+Линии через запятую; пусто — все	Lines, comma-separated; empty = all	Лінії через кому; порожньо — усі	Líneas separadas por comas; vacío = todas	Linien durch Kommas getrennt; leer = alle	Linhas separadas por vírgulas; vazio = todas	线路用逗号分隔；留空即全部
+Обновляю Atoll до {0}…	Updating Atoll to {0}…	Оновлюю Atoll до {0}…	Actualizando Atoll a {0}…	Atoll wird auf {0} aktualisiert…	A atualizar o Atoll para {0}…	正在将 Atoll 更新到 {0}…
+Остров перезапустится через пару секунд	The island restarts in a few seconds	Острів перезапуститься за кілька секунд	La isla se reiniciará en unos segundos	Die Insel startet in ein paar Sekunden neu	A ilha reinicia daqui a uns segundos	灵动岛将在几秒后重启
+Скрыть автобус рядом с островом	Hide the bus beside the island	Приховати автобус поруч з островом	Ocultar el autobús junto a la isla	Bus neben der Insel ausblenden	Esconder o autocarro ao lado da ilha	隐藏灵动岛旁的公交
+Рядом с островом	Beside the island	Поруч з островом	Junto a la isla	Neben der Insel	Ao lado da ilha	在灵动岛旁
+Показывать ближайший автобус вторым островом	Show the next bus as a second island	Показувати найближчий автобус другим островом	Mostrar el próximo autobús como segunda isla	Nächsten Bus als zweite Insel zeigen	Mostrar o próximo autocarro como segunda ilha	以第二个灵动岛显示下一班车
+Устанавливать новые версии самостоятельно	Install new versions by itself	Встановлювати нові версії самостійно	Instalar nuevas versiones automáticamente	Neue Versionen selbst installieren	Instalar novas versões sozinho	自动安装新版本
+Каждая сборка на GitHub становится новой версией: остров проверяет каждые 30 минут и обновляется, когда вы им не пользуетесь.	Every build on GitHub becomes a new version: the island checks every 30 minutes and updates when you are not using it.	Кожна збірка на GitHub стає новою версією: острів перевіряє кожні 30 хвилин і оновлюється, коли ви ним не користуєтеся.	Cada compilación en GitHub es una nueva versión: la isla comprueba cada 30 minutos y se actualiza cuando no la usas.	Jeder Build auf GitHub wird eine neue Version: Die Insel prüft alle 30 Minuten und aktualisiert sich, wenn du sie nicht nutzt.	Cada compilação no GitHub passa a ser uma versão nova: a ilha verifica a cada 30 minutos e atualiza-se quando não a está a usar.	GitHub 上的每次构建都是新版本：灵动岛每 30 分钟检查一次，并在你不使用时更新。
+Остановки и линии (линии — по желанию)	Stops and lines (lines are optional)	Зупинки й лінії (лінії — за бажанням)	Paradas y líneas (líneas opcionales)	Haltestellen und Linien (Linien optional)	Paragens e linhas (linhas são opcionais)	站点和线路（线路可选）
++ Остановка	+ Stop	+ Зупинка	+ Parada	+ Haltestelle	+ Paragem	+ 站点
+Ближайший автобус	Next bus	Найближчий автобус	Próximo autobús	Nächster Bus	Próximo autocarro	下一班车
+Второй остров	Second island	Другий острів	Segunda isla	Zweite Insel	Segunda ilha	第二个灵动岛
+В острове	In the island	В острові	En la isla	In der Insel	Na ilha	在灵动岛中
+Не показывать	Don't show	Не показувати	No mostrar	Nicht zeigen	Não mostrar	不显示
+Когда показывать	When to show	Коли показувати	Cuándo mostrar	Wann zeigen	Quando mostrar	何时显示
+В выбранные часы	In the chosen hours	У вибрані години	En las horas elegidas	In den gewählten Zeiten	No horário escolhido	在所选时段
+Уведомление за	Notify	Сповіщення за	Avisar con	Benachrichtigen	Notificação com	提前通知

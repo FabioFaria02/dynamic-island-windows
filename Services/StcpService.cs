@@ -9,7 +9,8 @@ namespace DynamicIsland.Services;
 /// </summary>
 public static class StcpService
 {
-    public sealed record Arrival(string Line, string Headsign, double Minutes, bool Delayed, string TripId, string? Color);
+    /// <param name="At">When it is expected, by the API's own estimate (counts down by itself); null when not given.</param>
+    public sealed record Arrival(string Line, string Headsign, double Minutes, bool Delayed, string TripId, string? Color, DateTimeOffset? At = null);
     public sealed record Stop(string Code, string Name, List<Arrival> Arrivals);
 
     private static readonly HttpClient Http = CreateHttp();
@@ -45,8 +46,10 @@ public static class StcpService
                 if (!a.TryGetProperty("arrival_minutes", out var m) || !m.TryGetDouble(out double mins)) continue;
                 var line = Str("route_short_name");
                 if (line.Length == 0) continue;
+                DateTimeOffset? at = DateTimeOffset.TryParse(Str("estimated_arrival_time"), System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal, out var t) ? t : null;
                 list.Add(new Arrival(line, Capitalize(Str("trip_headsign")), mins, Str("status") == "DELAYED",
-                    Str("trip_id") is { Length: > 0 } id ? id : line + "|" + Str("estimated_arrival_time"), Str("route_color") is { Length: > 0 } c ? c : null));
+                    Str("trip_id") is { Length: > 0 } id ? id : line + "|" + Str("estimated_arrival_time"), Str("route_color") is { Length: > 0 } c ? c : null, at));
             }
         list.Sort((x, y) => x.Minutes.CompareTo(y.Minutes));
         return new Stop(code, Capitalize(name), list);

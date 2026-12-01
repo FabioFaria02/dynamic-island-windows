@@ -66,6 +66,7 @@
           </MenuItem>
           <MenuItem Header="Изменить размер…" Click="EditSize_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE740;"/></MenuItem.Icon></MenuItem>
           <MenuItem Header="Выровнять по центру" Click="ResetPosition_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE8E3;"/></MenuItem.Icon></MenuItem>
+          <MenuItem x:Name="BusMenuItem" Header="Автобус рядом с островом" IsCheckable="True" Click="BusMenu_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE806;"/></MenuItem.Icon></MenuItem>
           <MenuItem Header="Сменить тему" InputGestureText="Ctrl+Alt+T" Click="ToggleTheme_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE790;"/></MenuItem.Icon></MenuItem>
           <Separator/>
           <MenuItem Header="Спрятать (смахнуть вверх)" InputGestureText="Ctrl+Alt+I" Click="HideIsland_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE70E;"/></MenuItem.Icon></MenuItem>
@@ -392,9 +393,11 @@
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Left" Text="&#xE806;" FontFamily="{StaticResource IconFont}" FontSize="18"
                              Foreground="#E73324" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                  <CheckBox x:Name="HomeBusPin" DockPanel.Dock="Right" Style="{StaticResource ChipToggle}" VerticalAlignment="Top"
+                                Content="Рядом с островом" Click="HomeBusPin_Click" ToolTip="Показывать ближайший автобус вторым островом"/>
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="HomeBusStop" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    <WrapPanel x:Name="HomeBusList" Margin="0,4,0,0"/>
+                    <WrapPanel x:Name="HomeBusList" Margin="0,6,0,0"/>
                   </StackPanel>
                 </DockPanel>
               </Border>
@@ -1305,6 +1308,10 @@
                     </DockPanel>
                     <CheckBox x:Name="AutoUpdateSwitch" Style="{StaticResource Switch}" Margin="0,10,0,0" Click="AutoUpdate_Click"
                               Content="Проверять обновления автоматически"/>
+                    <CheckBox x:Name="AutoInstallSwitch" Style="{StaticResource Switch}" Click="AutoInstall_Click"
+                              Content="Устанавливать новые версии самостоятельно"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,0"
+                               Text="Каждая сборка на GitHub становится новой версией: остров проверяет каждые 30 минут и обновляется, когда вы им не пользуетесь."/>
                   </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
@@ -1497,20 +1504,35 @@
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <TextBlock Style="{StaticResource Caption}" Text="АВТОБУСЫ STCP (ПОРТУ)"/>
-                    <DockPanel Margin="0,10,0,6">
-                      <TextBlock Text="Остановка" FontSize="12.5" VerticalAlignment="Center" Width="120"/>
-                      <TextBox x:Name="StcpStopBox" Style="{StaticResource SoftBox}" Width="90" Height="30" HorizontalAlignment="Left" LostFocus="Stcp_LostFocus"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,10,0,4" Text="Остановки и линии (линии — по желанию)"/>
+                    <StackPanel x:Name="StcpStopsList"/>
+                    <Button Style="{StaticResource GhostPill}" HorizontalAlignment="Left" Padding="12,6" Margin="0,2,0,10"
+                            Click="StcpAddStop_Click" Content="+ Остановка"/>
+                    <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Ближайший автобус" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="StcpPlaceChips" Orientation="Horizontal">
+                          <RadioButton x:Name="StcpPlaceSide" Style="{StaticResource Segment}" GroupName="StcpPlace" Content="Второй остров" Checked="StcpPlace_Checked" Tag="side"/>
+                          <RadioButton x:Name="StcpPlaceIsland" Style="{StaticResource Segment}" GroupName="StcpPlace" Content="В острове" Checked="StcpPlace_Checked" Tag="island"/>
+                          <RadioButton x:Name="StcpPlaceOff" Style="{StaticResource Segment}" GroupName="StcpPlace" Content="Не показывать" Checked="StcpPlace_Checked" Tag="off"/>
+                        </StackPanel>
+                      </Border>
                     </DockPanel>
                     <DockPanel Margin="0,0,0,6">
-                      <TextBlock Text="Линии" FontSize="12.5" VerticalAlignment="Center" Width="120"/>
-                      <TextBox x:Name="StcpLinesBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="Stcp_LostFocus"/>
+                      <TextBlock Text="Когда показывать" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="StcpWhenChips" Orientation="Horizontal">
+                          <RadioButton x:Name="StcpWhenHours" Style="{StaticResource Segment}" GroupName="StcpWhen" Content="В выбранные часы" Checked="StcpWhen_Checked" Tag="hours"/>
+                          <RadioButton x:Name="StcpWhenAlways" Style="{StaticResource Segment}" GroupName="StcpWhen" Content="Всегда" Checked="StcpWhen_Checked" Tag="always"/>
+                        </StackPanel>
+                      </Border>
                     </DockPanel>
                     <DockPanel Margin="0,0,0,6">
                       <TextBlock Text="Часы" FontSize="12.5" VerticalAlignment="Center" Width="120"/>
                       <TextBox x:Name="StcpHoursBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="Stcp_LostFocus"/>
                     </DockPanel>
                     <DockPanel Margin="0,0,0,6">
-                      <TextBlock Text="Уведомить за" FontSize="12.5" VerticalAlignment="Center"/>
+                      <TextBlock Text="Уведомление за" FontSize="12.5" VerticalAlignment="Center"/>
                       <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
                         <StackPanel x:Name="StcpAlertChips" Orientation="Horizontal">
                           <RadioButton x:Name="StcpAlert0" Style="{StaticResource Segment}" GroupName="StcpAlert" Content="—" Checked="StcpAlert_Checked" Tag="0"/>

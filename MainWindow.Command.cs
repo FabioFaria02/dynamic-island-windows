@@ -249,6 +249,11 @@ public partial class MainWindow
                     ShowToast("\uE787", L.T("Напоминание: когда?"), L.T("«в 18:00», «через 10 мин», «завтра 9:00»"))));
         }
 
+        // STCP: the bus beside the island on / off
+        if (Regex.IsMatch(lower, @"^(autocarros?|stcp|bus|автобус\w*)$"))
+            list.Add(new CommandItem(_settings.StcpPlace == "side" ? L.T("Скрыть автобус рядом с островом") : L.T("Автобус рядом с островом"),
+                L.T("действие"), "\uE806", ToggleBusSide));
+
         // island actions
         foreach (var c in IslandCommands)
             if (c.Words.Any(w => w.StartsWith(lower) || (lower.Length >= 3 && w.Contains(lower))) ||
