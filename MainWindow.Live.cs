@@ -337,22 +337,44 @@ public partial class MainWindow
             var msg = m;
             // the smart island holds messages while you type and shows them at the first pause
             WhenNotTyping(() => ShowToast(msg.Logo != null ? "" : "", msg.Title, string.IsNullOrEmpty(msg.Body) ? msg.App : msg.Body,
-                () => FocusApp(msg.App), badge, ms: 6000, keep: true, app: msg.App, actions: MessageActions(msg)));
+                () => FocusApp(msg.App, msg.AppId), badge, ms: 6000, keep: true, app: msg.App, actions: MessageActions(msg)));
         }
     }
 
     private void ClearUnread() => _unread = 0;
 
-    private static void FocusApp(string app)
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
+
+    /// <summary>
+    /// Brings a program to the front: its window if it has one (restored when minimised), else, or when Windows refuses
+    /// to switch to it, the program is started by its AppUserModelID like a click on its own notification would —
+    /// that also brings WhatsApp, Telegram… back from the tray, where they have no window to switch to.
+    /// </summary>
+    private static void FocusApp(string app, string? appId = null)
     {
         var token = app.Split(' ')[0];
         var all = Process.GetProcesses();
+        bool shown = false;
         try
         {
             var p = all.FirstOrDefault(x => x.MainWindowHandle != IntPtr.Zero && x.ProcessName.Contains(token, StringComparison.OrdinalIgnoreCase));
-            if (p != null) Native.SetForegroundWindow(p.MainWindowHandle);
+            if (p != null)
+            {
+                var h = p.MainWindowHandle;
+                if (Native.IsIconic(h)) ShowWindow(h, 9);   // SW_RESTORE
+                Native.SetForegroundWindow(h);
+                shown = Native.GetForegroundWindow() == h;
+            }
         }
+        catch (Exception ex) { Log.Write("focus app: " + ex.Message); }
         finally { foreach (var p in all) p.Dispose(); }
+        if (shown || string.IsNullOrWhiteSpace(appId)) return;
+        try
+        {
+            // shell:AppsFolder\<AUMID> is what the Start menu runs: a running program is brought back, a closed one starts
+            using var _ = Process.Start(new ProcessStartInfo("explorer.exe", "shell:AppsFolder\\" + appId) { UseShellExecute = true });
+        }
+        catch (Exception ex) { Log.Write("open app " + appId + ": " + ex.Message); }
     }
 
     /// <summary>A program by its name is running (the process objects are freed at once).</summary>

@@ -119,6 +119,7 @@ public partial class MainWindow
         if (_toastKept != null) HomeMissed.Forget(_toastKept);
         _toastKept = null;
         if (_mode == Mode.Toast) SetMode(Mode.Compact);
+        ScheduleTuck(40);   // closed by hand: line mode goes straight back into the line
     }
 
     private void ToastClose_Click(object sender, RoutedEventArgs e)
@@ -130,7 +131,7 @@ public partial class MainWindow
     /// <summary>The buttons a mirrored message gets: open the app, and copy the code when there is one.</summary>
     private List<(string Label, Action Run)> MessageActions(NotificationMirror.Message msg)
     {
-        var list = new List<(string, Action)> { (L.T("Открыть"), () => FocusApp(msg.App)) };
+        var list = new List<(string, Action)> { (L.T("Открыть"), () => FocusApp(msg.App, msg.AppId)) };
         if (OneTimeCode.Find(msg.Title + " " + msg.Body) is { } code)
             list.Insert(0, (L.F("Копировать код {0}", code), () =>
             {

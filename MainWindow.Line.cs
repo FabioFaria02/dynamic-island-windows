@@ -194,11 +194,24 @@ public partial class MainWindow
         _settings.Save();
     }
 
-    private int NearestNotifyTime()
+    private int NearestNotifyTime() => NearestStep(_settings.NotificationSeconds, [3, 6, 10, 15]);
+
+    private static int NearestStep(int value, int[] steps) => steps.MinBy(v => Math.Abs(v - value));
+
+    private void LineAfter_Checked(object sender, RoutedEventArgs e)
     {
-        int[] steps = [3, 6, 10, 15];
-        return steps.MinBy(v => Math.Abs(v - _settings.NotificationSeconds));
+        if (_settingsLoading || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int secs)) return;
+        _settings.LineAfterNotificationSeconds = secs;
+        _settings.Save();
     }
+
+    /// <summary>How long the folded island waits before going into the line, by what it just did.</summary>
+    private int TuckDelayAfter(Mode old) => old switch
+    {
+        Mode.Expanded => 40,   // folding from open: straight on into the line
+        Mode.Toast => Math.Max(40, Math.Clamp(_settings.LineAfterNotificationSeconds, 0, 60) * 1000),
+        _ => 380,
+    };
 
     private void NotifyTime_Checked(object sender, RoutedEventArgs e)
     {

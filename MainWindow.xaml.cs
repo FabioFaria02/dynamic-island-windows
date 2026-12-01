@@ -3882,7 +3882,7 @@ public partial class MainWindow : Window
         ApplyGlass();
 
         // line mode: folded, it goes back into the line; open, it folds as soon as the cursor leaves
-        if (mode == Mode.Compact) ScheduleTuck(old == Mode.Expanded ? 40 : 380);   // folding from open: straight on into the line
+        if (mode == Mode.Compact) ScheduleTuck(TuckDelayAfter(old));
         else
         {
             CancelTuck();

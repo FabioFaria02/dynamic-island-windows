@@ -229,7 +229,9 @@ public partial class MainWindow
         HoverSwitch.IsChecked = _settings.ExpandOnHover;
         LineModeSwitch.IsChecked = _settings.LineMode;
         (_settings.LineHover == "show" ? LineHoverShow : LineHoverOpen).IsChecked = true;
-        LineHoverRow.Visibility = _settings.LineMode ? Visibility.Visible : Visibility.Collapsed;
+        LineHoverRow.Visibility = LineAfterRow.Visibility = _settings.LineMode ? Visibility.Visible : Visibility.Collapsed;
+        foreach (RadioButton chip in LineAfterChips.Children)
+            chip.IsChecked = (string)chip.Tag == NearestStep(_settings.LineAfterNotificationSeconds, [0, 3, 5, 10]).ToString();
         foreach (RadioButton chip in NotifyTimeChips.Children)
             chip.IsChecked = (string)chip.Tag == NearestNotifyTime().ToString();
         YieldSwitch.IsChecked = _settings.YieldToCursor;
@@ -319,7 +321,7 @@ public partial class MainWindow
         if (_settings.LineMode != (LineModeSwitch.IsChecked == true))
         {
             _settings.LineMode = LineModeSwitch.IsChecked == true;
-            LineHoverRow.Visibility = _settings.LineMode ? Visibility.Visible : Visibility.Collapsed;
+            LineHoverRow.Visibility = LineAfterRow.Visibility = _settings.LineMode ? Visibility.Visible : Visibility.Collapsed;
             ApplyLineMode();
         }
         _settings.YieldToCursor = YieldSwitch.IsChecked == true;

@@ -1296,6 +1296,17 @@
                     <CheckBox x:Name="LineModeSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Режим линии"/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
                                Text="В покое остров прячется в тонкую линию у верхнего края. Наведите на неё курсор — остров раскроется, уведите — сразу свернётся. Уведомления по-прежнему появляются."/>
+                    <DockPanel x:Name="LineAfterRow" Margin="0,0,0,8" DockPanel.Dock="Top">
+                      <TextBlock Text="Остров после уведомления" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="LineAfterChips" Orientation="Horizontal">
+                          <RadioButton x:Name="LineAfter0" Style="{StaticResource Segment}" GroupName="LineAfter" Content="0 s" Checked="LineAfter_Checked" Tag="0"/>
+                          <RadioButton x:Name="LineAfter3" Style="{StaticResource Segment}" GroupName="LineAfter" Content="3 s" Checked="LineAfter_Checked" Tag="3"/>
+                          <RadioButton x:Name="LineAfter5" Style="{StaticResource Segment}" GroupName="LineAfter" Content="5 s" Checked="LineAfter_Checked" Tag="5"/>
+                          <RadioButton x:Name="LineAfter10" Style="{StaticResource Segment}" GroupName="LineAfter" Content="10 s" Checked="LineAfter_Checked" Tag="10"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
                     <DockPanel x:Name="LineHoverRow" Margin="0,0,0,8">
                       <TextBlock Text="Курсор на линии" FontSize="12.5" VerticalAlignment="Center"/>
                       <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">

@@ -181,6 +181,8 @@ public sealed class Settings
     public string LineHover { get; set; } = "open";
     /// <summary>How long a notification (a message, a reminder, a timer…) stays on the island, in seconds.</summary>
     public int NotificationSeconds { get; set; } = 6;
+    /// <summary>Line mode: after a notification, how long the folded island stays before going back into the line (0 = at once).</summary>
+    public int LineAfterNotificationSeconds { get; set; } = 3;
     /// <summary>Header: "hover" = page dots that turn into icons under the cursor, "always" = icons.</summary>
     public string TabIcons { get; set; } = "hover";
     public int Version { get; set; }
