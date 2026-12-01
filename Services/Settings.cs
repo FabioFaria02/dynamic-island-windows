@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -176,6 +176,11 @@ public sealed class Settings
     public string MotionStyle { get; set; } = "smooth";
     /// <summary>Folded, the island tucks away into a thin line at the top edge; the cursor on the line opens it.</summary>
     public bool LineMode { get; set; }
+    /// <summary>Line mode, the cursor on the line: "open" brings the island down already open; "show" brings down the
+    /// folded pill, and a click opens it.</summary>
+    public string LineHover { get; set; } = "open";
+    /// <summary>How long a notification (a message, a reminder, a timer…) stays on the island, in seconds.</summary>
+    public int NotificationSeconds { get; set; } = 6;
     /// <summary>Header: "hover" = page dots that turn into icons under the cursor, "always" = icons.</summary>
     public string TabIcons { get; set; } = "hover";
     public int Version { get; set; }

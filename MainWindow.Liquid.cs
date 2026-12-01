@@ -562,9 +562,10 @@ public partial class MainWindow
         el.RenderTransform = new TransformGroup { Children = { st, tt } };
 
         var begin = TimeSpan.FromMilliseconds(delayMs);
-        bool hop = _settings.Bouncy;
-        var spring = new SpringEase { DampingRatio = Liquid ? 0.68 : hop ? 0.7 : 0.86 };
-        var move = TimeSpan.FromMilliseconds((Liquid ? 520 : hop ? 500 : 420) * (_settings.FastAnimations ? 0.65 : 1));
+        bool hop = _settings.Bouncy && !Smooth;
+        // smooth: one long, soft deceleration (no spring, no hop) — the page glides in and simply stops
+        EasingFunctionBase spring = Smooth ? ContentEase : new SpringEase { DampingRatio = Liquid ? 0.68 : hop ? 0.7 : 0.86 };
+        var move = TimeSpan.FromMilliseconds((Smooth ? 460 : Liquid ? 520 : hop ? 500 : 420) * (_settings.FastAnimations ? 0.65 : 1));
         st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(fromScale, 1, move) { BeginTime = begin, EasingFunction = spring });
         st.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(fromScale, 1, move) { BeginTime = begin, EasingFunction = spring });
         if (slideX != 0)
@@ -648,9 +649,10 @@ public partial class MainWindow
     }
 
     /// <summary>The view's scale, about its middle (Reveal's slide is kept in the same group for the tabs).</summary>
-    private static ScaleTransform MorphScale(FrameworkElement el)
+    private ScaleTransform MorphScale(FrameworkElement el)
     {
-        el.RenderTransformOrigin = new Point(0.5, 0.5);
+        // smooth: content grows from the top, where the island opens from, not from its middle
+        el.RenderTransformOrigin = new Point(0.5, _settings.MotionStyle != "classic" ? 0 : 0.5);
         if (el.RenderTransform is TransformGroup { Children.Count: > 0 } g && g.Children[0] is ScaleTransform st && !st.IsFrozen) return st;
         st = new ScaleTransform(1, 1);
         el.RenderTransform = new TransformGroup { Children = { st, new TranslateTransform() } };

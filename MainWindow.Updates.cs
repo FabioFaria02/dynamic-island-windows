@@ -45,7 +45,9 @@ public partial class MainWindow
             if (found != null && (manual || isNew))
                 ShowToast("", L.F("Доступна версия {0}", found.Version.ToString(3)),
                     Updater.CanSelfUpdate ? L.T("Нажмите, чтобы обновить") : L.T("Нажмите, чтобы скачать"),
-                    () => _ = StartUpdate(), (Brush)FindResource("AccentBlue"), ms: 9000, keep: true);
+                    () => OpenTab(TabSettings), (Brush)FindResource("AccentBlue"), ms: 9000, keep: true,
+                    // updating is a button, not a click anywhere on the notice (a click meant to close it installed it)
+                    actions: [(Updater.CanSelfUpdate ? L.T("Обновить") : L.T("Скачать"), () => _ = StartUpdate())]);
         }
         catch (Exception ex)
         {

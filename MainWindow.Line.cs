@@ -42,18 +42,56 @@ public partial class MainWindow
     private void TuckNow()
     {
         if (!_settings.LineMode || _edge is not (Edge.Free or Edge.Top) || _hidden || !IsLoaded || _mode != Mode.Compact || _dragging || _editMode || _pinnedOpen || _menusOpen > 0) return;
-        if (CursorOnIsland()) { ScheduleTuck(); return; }   // still under the cursor: look again shortly
+        if (CursorNearIsland()) { ScheduleTuck(); return; }   // still under the cursor: look again shortly
         _tucked = true;
         HideIsland(animate: true);
     }
 
-    /// <summary>The cursor rested on the line (or clicked it): bring the island down open.</summary>
-    private void OpenFromLine()
+    /// <summary>
+    /// The cursor rested on the line (or clicked it): the island grows out of the line, straight to open ("open"), or to
+    /// the folded pill that a click opens ("show"). A click on the line always opens it.
+    /// </summary>
+    private void OpenFromLine(bool click = false)
     {
         _lineHover?.Stop();
         if (!_tucked) return;
+        bool open = click || _settings.LineHover != "show";
         ShowIsland();
-        OpenSmart();
+        if (open) OpenSmart();
+        else
+        {
+            MorphIn(CompactView);
+            ScheduleTuck(900);   // the pill goes back into the line once the cursor is away from it
+        }
+    }
+
+    // the island's shape as it melts into the line (its body can't be thinner than 20 px: it fades out on the way)
+    private const double LineShapeW = 110, LineShapeH = 20;
+
+    /// <summary>Tucking away: the island shrinks into the line and fades, in one movement with whatever it was doing.</summary>
+    private void TuckMorph(Action finish)
+    {
+        MorphSprings(grow: false);
+        _hShrinking = true;
+        _w.Target = LineShapeW;
+        _h.Target = LineShapeH;
+        _y.Target = -(IslandTopMargin + 6);
+        StartRendering();
+        Fade(Island, 0, 200, 110, () => { if (_hidden) finish(); });
+    }
+
+    /// <summary>Coming out of the line: the shape starts as the line and grows to what the mode needs.</summary>
+    private void GrowFromLine()
+    {
+        _y.Snap(-(IslandTopMargin + 6));
+        _y.Target = 0;
+        _w.Snap(LineShapeW);
+        _h.Snap(LineShapeH);
+        _hShrinking = false;
+        _sx.Snap(1);
+        _sy.Snap(1);
+        Island.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)));
+        MorphTo(TargetSize(_mode));
     }
 
     /// <summary>Line mode turned on or off in the settings.</summary>
@@ -133,7 +171,7 @@ public partial class MainWindow
         HandlePill.BeginAnimation(HeightProperty, new DoubleAnimation(5, TimeSpan.FromMilliseconds(360)) { EasingFunction = ease });
         HandlePill.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(160)));
         // a short wait: a cursor just passing along the top edge (to a browser tab) doesn't open it
-        _lineHover ??= NewTimer(110, OpenFromLine);
+        _lineHover ??= NewTimer(280, () => OpenFromLine());
         _lineHover.Stop();
         _lineHover.Start();
     }
@@ -145,5 +183,27 @@ public partial class MainWindow
         HandlePill.BeginAnimation(WidthProperty, new DoubleAnimation(110, TimeSpan.FromMilliseconds(360)) { EasingFunction = ease });
         HandlePill.BeginAnimation(HeightProperty, new DoubleAnimation(4, TimeSpan.FromMilliseconds(360)) { EasingFunction = ease });
         HandlePill.BeginAnimation(OpacityProperty, new DoubleAnimation(0.75, TimeSpan.FromMilliseconds(200)));
+    }
+
+    // ---------------------------------------------------------------- settings
+
+    private void LineHover_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_settingsLoading || LineHoverShow == null) return;
+        _settings.LineHover = LineHoverShow.IsChecked == true ? "show" : "open";
+        _settings.Save();
+    }
+
+    private int NearestNotifyTime()
+    {
+        int[] steps = [3, 6, 10, 15];
+        return steps.MinBy(v => Math.Abs(v - _settings.NotificationSeconds));
+    }
+
+    private void NotifyTime_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_settingsLoading || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int secs)) return;
+        _settings.NotificationSeconds = secs;
+        _settings.Save();
     }
 }

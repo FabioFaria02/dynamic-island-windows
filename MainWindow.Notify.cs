@@ -15,9 +15,24 @@ public partial class MainWindow
     /// <summary>The notice shown is a notification card, not a short answer pill.</summary>
     private bool _toastRich;
 
-    private void FillToastCard(string? app, bool appIcon, IReadOnlyList<(string Label, Action Run)>? actions)
+    private void FillToastCard(string? app, Brush? badge, IReadOnlyList<(string Label, Action Run)>? actions)
     {
         bool rich = _toastRich;
+        // a program's icon: drawn on a soft tile (many app icons are a white shape on nothing)
+        bool appIcon = badge is ImageBrush;
+        if (badge is ImageBrush ib)
+        {
+            ToastLogo.Source = ib.ImageSource;
+            ToastLogo.Visibility = Visibility.Visible;
+            ToastIcon.Visibility = Visibility.Collapsed;
+            ToastBadge.SetResourceReference(Border.BackgroundProperty, "ChipBg");
+        }
+        else
+        {
+            ToastLogo.Source = null;
+            ToastLogo.Visibility = Visibility.Collapsed;
+            ToastIcon.Visibility = Visibility.Visible;
+        }
         ToastApp.Text = app == null ? "" : app + " · " + L.T("сейчас");
         ToastApp.Visibility = app == null ? Visibility.Collapsed : Visibility.Visible;
 
@@ -26,9 +41,9 @@ public partial class MainWindow
         ToastBadge.CornerRadius = new CornerRadius(appIcon ? 11 : rich ? 20 : 18);
         ToastTitle.FontSize = rich ? 13.5 : 13;
 
-        // a message's text: up to two lines on the card
+        // a message's text: up to three lines on the card
         ToastText.TextWrapping = rich ? TextWrapping.Wrap : TextWrapping.NoWrap;
-        ToastText.MaxHeight = rich ? 34 : double.PositiveInfinity;
+        ToastText.MaxHeight = rich ? 50 : double.PositiveInfinity;
         ToastText.FontSize = rich ? 12 : 11.5;
 
         ToastClose.Visibility = rich ? Visibility.Visible : Visibility.Collapsed;
@@ -61,6 +76,22 @@ public partial class MainWindow
             ToastActions.Visibility = Visibility.Visible;
         }
         else ToastActions.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// Text as messengers send it, made fit to show: WhatsApp and others wrap names and messages in invisible direction
+    /// marks and zero-width characters (they showed as gaps or boxes), and line breaks become spaces.
+    /// </summary>
+    internal static string CleanNotificationText(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        var sb = new System.Text.StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            if (c is '\u200B' or '\u200C' or '\u200E' or '\u200F' or '\uFEFF' or (>= '\u202A' and <= '\u202E') or (>= '\u2066' and <= '\u2069')) continue;
+            sb.Append(c is '\r' or '\n' or '\t' ? ' ' : c);
+        }
+        return System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @" {2,}", " ").Trim();
     }
 
     /// <summary>The line under the card runs down the time the notice stays.</summary>

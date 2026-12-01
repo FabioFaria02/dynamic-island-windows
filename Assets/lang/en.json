@@ -1163,5 +1163,10 @@
  "Режим линии": "Line mode",
  "В покое остров прячется в тонкую линию у верхнего края. Наведите на неё курсор — остров раскроется, уведите — сразу свернётся. Уведомления по-прежнему появляются.": "At rest the island tucks into a thin line at the top edge. Rest the cursor on it and the island opens; move away and it folds at once. Notifications still drop down.",
  "Копировать код {0}": "Copy code {0}",
- "Код скопирован": "Code copied"
+ "Код скопирован": "Code copied",
+ "Курсор на линии": "Cursor on the line",
+ "Сразу открыть": "Open right away",
+ "Показать остров": "Show the island",
+ "Время уведомления": "Notification time",
+ "Скачать": "Download"
 }

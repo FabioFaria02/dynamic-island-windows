@@ -3512,7 +3512,7 @@ public partial class MainWindow : Window
         _h.Step(dt);
         _y.Step(dt);
         // volume (Morph island): while the height moves fast the width gives back a little, up to 5 %
-        Island.Width = Math.Max(20, _w.Value * (1 + Math.Clamp(-_h.Velocity / 7000, -0.05, 0.05)));
+        Island.Width = Math.Max(20, _w.Value * (1 + (Smooth ? 0 : Math.Clamp(-_h.Velocity / 7000, -0.05, 0.05))));
         // Morph island's states are small (36…84 px); this island opens to hundreds of pixels, and folding, the same
         // spring would dip tens of pixels under the pill — for a moment nearly a line. Below its target while
         // shrinking, the height gives way softly (at most about 8 px, the original's size of dip), never under 20.
@@ -3727,11 +3727,12 @@ public partial class MainWindow : Window
         double wk = 380 * k, wc = 24 * c, hk = 300 * k * (grow ? 1 : 1.3), hc = 22 * c;
         if (Smooth)
         {
-            // HyperIsland-like: about 0.45 s to settle (instead of 0.3 s), nearly critically damped (ζ 0.86 wide,
-            // 0.9 tall): it glides into place with a hint of give, no visible wobble. Shrinking stays a little quicker.
-            wk = 210 * k; hk = 175 * k * (grow ? 1 : 1.25);
-            wc = 2 * 0.86 * Math.Sqrt(wk);
-            hc = 2 * 0.9 * Math.Sqrt(hk);
+            // HyperIsland-like: about 0.4 s to settle, nearly critically damped (ζ 0.94): it glides into place with
+            // no visible wobble. Shrinking is a little quicker.
+            // width and height on the same spring: the shape grows evenly from where it is, instead of reaching
+            // sideways first and then dropping (that two-step was what made opening look odd)
+            wk = hk = 230 * k * (grow ? 1 : 1.2);
+            wc = hc = 2 * 0.94 * Math.Sqrt(wk);
         }
         if (!_settings.Bouncy || Services.Motion.Reduced) { wc = 2 * Math.Sqrt(wk); hc = 2 * Math.Sqrt(hk); }
         _w.Stiffness = wk; _w.Damping = wc;
@@ -3881,7 +3882,7 @@ public partial class MainWindow : Window
         ApplyGlass();
 
         // line mode: folded, it goes back into the line; open, it folds as soon as the cursor leaves
-        if (mode == Mode.Compact) ScheduleTuck();
+        if (mode == Mode.Compact) ScheduleTuck(old == Mode.Expanded ? 40 : 380);   // folding from open: straight on into the line
         else
         {
             CancelTuck();
@@ -3927,7 +3928,7 @@ public partial class MainWindow : Window
         {
             Squish(1.05); // swells a little under the cursor
             Kick(1.2);
-            if (_settings.ExpandOnHover) _expandDelay.Start();
+            if (_settings.ExpandOnHover && !(_settings.LineMode && _settings.LineHover == "show")) _expandDelay.Start();
         }
     }
 
@@ -3972,10 +3973,15 @@ public partial class MainWindow : Window
         double slide = index > _tabIndex ? 26 : index < _tabIndex ? -26 : 0;
         _tabIndex = Math.Max(0, index);
 
+        // smooth: the page that was there slides out the other way while the new one slides in (a cross-fade),
+        // instead of vanishing in one frame
+        var leaving = Smooth && _mode == Mode.Expanded && !Services.Motion.Reduced
+            ? AllPages.FirstOrDefault(p => p != CurrentPage && p.Visibility == Visibility.Visible) : null;
         foreach (var page in AllPages)
-            page.Visibility = Visibility.Collapsed;
+            if (page != leaving) page.Visibility = Visibility.Collapsed;
+        if (leaving != null) SlideAway(leaving, -slide * 0.6);
 
-        Reveal(CurrentPage, 0.98, slide, 0);
+        Reveal(CurrentPage, Smooth ? 0.99 : 0.98, Smooth ? slide * 0.7 : slide, Smooth && leaving != null ? 40 : 0);
         UpdatePageDots();
         if (_mode == Mode.Expanded)
         {
@@ -3983,6 +3989,23 @@ public partial class MainWindow : Window
             MorphTo(TargetSize(Mode.Expanded));
             OnPageShown();
         }
+    }
+
+    /// <summary>The page being left: a short fade while it drifts aside, then it is gone (unless it was picked again).</summary>
+    private void SlideAway(FrameworkElement page, double dx)
+    {
+        page.IsHitTestVisible = false;
+        var tt = new TranslateTransform();
+        page.RenderTransform = tt;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseIn };
+        tt.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, dx, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease };
+        fade.Completed += (_, _) =>
+        {
+            page.IsHitTestVisible = true;
+            if (page != CurrentPage) page.Visibility = Visibility.Collapsed;
+        };
+        page.BeginAnimation(OpacityProperty, fade);
     }
 
     /// <summary>Lazy work for the tab that just became visible.</summary>
@@ -4244,6 +4267,7 @@ public partial class MainWindow : Window
         }
 
         if (!animate) { Finish(); return; }
+        if (_tucked) { TuckMorph(Finish); return; }   // line mode: it melts into the line instead of flying off
 
         // a drop being pulled into its edge: stretch thin, then zip away
         if (Liquid)
@@ -4277,6 +4301,7 @@ public partial class MainWindow : Window
             _placeOwner = _frontApp != null && _settings.AppPlaces.ContainsKey(_frontApp) ? _frontApp : null;
         ClampPosition();
         Island.Visibility = Visibility.Visible;
+        if (tucked) { GrowFromLine(); HandlePill.BeginAnimation(WidthProperty, null); return; }
         _y.Snap(-AwayDistance(30));
         _y.Target = 0;
         // drops back in out of its edge (with waves on: squashes on "landing" and wobbles)
@@ -4319,7 +4344,7 @@ public partial class MainWindow : Window
 
     private void Handle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (_tucked) { OpenFromLine(); e.Handled = true; return; }
+        if (_tucked) { OpenFromLine(click: true); e.Handled = true; return; }
         _handlePressed = true;
         _handlePressY = CursorDip().Y;
         Handle.CaptureMouse();
@@ -4583,12 +4608,15 @@ public partial class MainWindow : Window
         }
         _toastKept = kept;
         _toastRich = keep || app != null || actions is { Count: > 0 };
+        if (keep) ms = Math.Clamp(_settings.NotificationSeconds, 2, 60) * 1000;   // Settings > Notifications: how long they stay
+        title = CleanNotificationText(title);
+        text = CleanNotificationText(text);
         ToastIcon.Text = glyph;
         ToastTitle.Text = title;
         ToastText.Text = text ?? "";
         ToastText.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         if (badge != null) ToastBadge.Background = badge; else ToastBadge.SetResourceReference(Border.BackgroundProperty, "ChipBg");
-        FillToastCard(app, badge is ImageBrush, actions);
+        FillToastCard(app, badge, actions);
         _toastAction = onClick;
         Character.Cheer();
         MenuBuddy.Cheer();

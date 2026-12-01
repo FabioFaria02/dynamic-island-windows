@@ -15,7 +15,9 @@ namespace DynamicIsland.Services;
 /// </summary>
 public static class Updater
 {
-    public const string Repo = "Fuwni/dynamic-island-windows";
+    // This fork updates from its own releases: an update from the original project would install over its changes
+    // (line mode, smooth motion, notification cards). Upstream versions are merged into the fork instead.
+    public const string Repo = "FabioFaria02/dynamic-island-windows";
     public static string ReleasesPage => $"https://github.com/{Repo}/releases/latest";
 
     public sealed record UpdateInfo(Version Version, string Tag, string? SetupUrl, long SetupSize, string? Sha256, string PageUrl);

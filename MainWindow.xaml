@@ -200,14 +200,20 @@
             </Grid.RowDefinitions>
             <Border x:Name="ToastBadge" Width="38" Height="38" CornerRadius="19" VerticalAlignment="Center"
                     Background="{DynamicResource ChipBg}">
-              <TextBlock x:Name="ToastIcon" FontFamily="{StaticResource IconFont}" FontSize="15"
-                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Grid>
+                <TextBlock x:Name="ToastIcon" FontFamily="{StaticResource IconFont}" FontSize="15"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <!-- a program's own icon, on a soft tile so see-through icons (WhatsApp…) still read -->
+                <Image x:Name="ToastLogo" Margin="6" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+              </Grid>
             </Border>
             <StackPanel Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center">
               <TextBlock x:Name="ToastApp" FontSize="11" Foreground="{DynamicResource Fg2}" TextTrimming="CharacterEllipsis"
                          Margin="0,0,0,1" Visibility="Collapsed"/>
-              <TextBlock x:Name="ToastTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="ToastText" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="ToastTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                         FontFamily="Segoe UI Variable Text, Segoe UI, Segoe UI Emoji, Segoe UI Symbol"/>
+              <TextBlock x:Name="ToastText" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
+                         FontFamily="Segoe UI Variable Text, Segoe UI, Segoe UI Emoji, Segoe UI Symbol"/>
             </StackPanel>
             <Button x:Name="ToastClose" Grid.Column="2" Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="9"
                     Content="&#xE711;" VerticalAlignment="Top" Margin="0,-2,-4,0" Click="ToastClose_Click"
@@ -1290,6 +1296,15 @@
                     <CheckBox x:Name="LineModeSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Режим линии"/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
                                Text="В покое остров прячется в тонкую линию у верхнего края. Наведите на неё курсор — остров раскроется, уведите — сразу свернётся. Уведомления по-прежнему появляются."/>
+                    <DockPanel x:Name="LineHoverRow" Margin="0,0,0,8">
+                      <TextBlock Text="Курсор на линии" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal">
+                          <RadioButton x:Name="LineHoverOpen" Style="{StaticResource Segment}" GroupName="LineHover" Content="Сразу открыть" Checked="LineHover_Checked"/>
+                          <RadioButton x:Name="LineHoverShow" Style="{StaticResource Segment}" GroupName="LineHover" Content="Показать остров" Checked="LineHover_Checked"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
                     <CheckBox x:Name="YieldSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уступать курсору"/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
                                Text="Курсор пролетает по острову (в игре, по пути к вкладкам) — остров становится прозрачным и пропускает клики к окну под ним. Задержите на нём курсор или упритесь в верхний край — и он вернётся. В играх на весь экран не мешает совсем."/>
@@ -1394,6 +1409,17 @@
                     <CheckBox x:Name="NotifySwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Сообщения Telegram, Discord, Viber… на острове"/>
                     <CheckBox x:Name="NotifyAllSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уведомления всех приложений, не только мессенджеров"/>
                     <TextBlock x:Name="NotifyHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,8" Visibility="Collapsed"/>
+                    <DockPanel Margin="0,2,0,8">
+                      <TextBlock Text="Время уведомления" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="NotifyTimeChips" Orientation="Horizontal">
+                          <RadioButton x:Name="NotifyTime3" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="3 s" Checked="NotifyTime_Checked" Tag="3"/>
+                          <RadioButton x:Name="NotifyTime6" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="6 s" Checked="NotifyTime_Checked" Tag="6"/>
+                          <RadioButton x:Name="NotifyTime10" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="10 s" Checked="NotifyTime_Checked" Tag="10"/>
+                          <RadioButton x:Name="NotifyTime15" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="15 s" Checked="NotifyTime_Checked" Tag="15"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
                     <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Click="Autostart_Click" Content="Запускать вместе с Windows"/>
                     <CheckBox x:Name="CleanDesktopSwitch" Style="{StaticResource Switch}" Click="CleanDesktopSwitch_Click"
                               Content="Чистый рабочий стол: прятать значки"/>

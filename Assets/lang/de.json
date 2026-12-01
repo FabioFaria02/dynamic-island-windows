@@ -1163,5 +1163,10 @@
  "Режим линии": "Linienmodus",
  "В покое остров прячется в тонкую линию у верхнего края. Наведите на неё курсор — остров раскроется, уведите — сразу свернётся. Уведомления по-прежнему появляются.": "Im Ruhezustand wird die Insel zu einer dünnen Linie am oberen Rand. Zeiger darauf – sie öffnet sich; Zeiger weg – sie schließt sofort. Benachrichtigungen erscheinen weiterhin.",
  "Копировать код {0}": "Code {0} kopieren",
- "Код скопирован": "Code kopiert"
+ "Код скопирован": "Code kopiert",
+ "Курсор на линии": "Zeiger auf der Linie",
+ "Сразу открыть": "Sofort öffnen",
+ "Показать остров": "Insel zeigen",
+ "Время уведомления": "Anzeigedauer",
+ "Скачать": "Herunterladen"
 }
