@@ -13,6 +13,9 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Send with Blip**: drop files on the island.
 - **Reminders in Portuguese**: "lembra-me às 18h de ligar à mãe", "daqui a 10 min".
 - Updates come from this fork's own releases.
+- **STCP everywhere**: its own tab in Settings, a desktop widget and a card on the island's Home tab.
+- **Search in Settings**: type a word, the sections with it stay and the setting lights up.
+- Line mode: how long the island stays after the cursor leaves (0–3 s). Reminders also take "lembrete …" and say how to write the time when it is missing.
 
 - **Режим линии.** Настройки → Поведение: в покое остров — тонкая линия у верхнего края. Курсор на линии открывает остров (или показывает свёрнутую пилюлю), уведёте — он снова прячется в линию. Уведомления по-прежнему появляются, а сколько остров остаётся после них, выбираете вы.
 - **Плавное движение** (Настройки → Внешний вид): мягкие пружины без размытия, вкладки сменяются плавно, анимация с частотой вашего экрана.
@@ -23,6 +26,9 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Отправить в Blip**: перетащите файлы на остров.
 - **Напоминания по-португальски**: «lembra-me às 18h de ligar à mãe», «daqui a 10 min».
 - Обновления приходят из собственных выпусков этого форка.
+- **STCP везде**: своя вкладка в настройках, виджет на рабочем столе и карточка на вкладке «Главная» острова.
+- **Поиск в настройках**: введите слово — останутся разделы с ним, а сама настройка подсветится.
+- Режим линии: сколько остров держится после ухода курсора (0–3 с). Напоминания понимают и «lembrete …» и подсказывают, как написать время, если его нет.
 
 ## 2.2.0 — 2026-11-26
 

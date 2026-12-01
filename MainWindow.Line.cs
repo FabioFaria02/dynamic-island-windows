@@ -61,7 +61,7 @@ public partial class MainWindow
         else
         {
             MorphIn(CompactView);
-            ScheduleTuck(900);   // the pill goes back into the line once the cursor is away from it
+            ScheduleTuck(Math.Max(900, LineLeaveMs + 400));   // the pill goes back into the line once the cursor is away from it
         }
     }
 
@@ -128,7 +128,7 @@ public partial class MainWindow
     {
         if (!_settings.LineMode || _hidden || _mode != Mode.Expanded) { _lineWatch!.Stop(); return; }
         if (CursorNearIsland() || _menusOpen > 0) { _lineAway = 0; return; }
-        if (++_lineAway < 2) return;
+        if (++_lineAway < Math.Max(2, LineLeaveMs / 90)) return;   // Settings: how long it stays after the cursor leaves
         _lineAway = 0;
         TryCollapse();
     }

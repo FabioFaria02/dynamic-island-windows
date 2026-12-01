@@ -3938,9 +3938,9 @@ public partial class MainWindow : Window
         _expandDelay.Stop();
         if (!_dragging) Unsquish(0);
         // line mode: the user asked for it to close as soon as the cursor leaves
-        _collapseDelay.Interval = TimeSpan.FromMilliseconds(_settings.LineMode ? 110 : 300);
+        _collapseDelay.Interval = TimeSpan.FromMilliseconds(_settings.LineMode ? Math.Max(110, LineLeaveMs) : 300);
         if (_mode is Mode.Expanded && !CursorKeepsOpen()) _collapseDelay.Start();
-        if (_mode is Mode.Compact) ScheduleTuck();
+        if (_mode is Mode.Compact) ScheduleTuck(Math.Max(380, LineLeaveMs));
         if (_mode is Mode.Drop && _dropped.Length > 0) _collapseDelay.Start();
         if (_mode == Mode.Toast)
         {

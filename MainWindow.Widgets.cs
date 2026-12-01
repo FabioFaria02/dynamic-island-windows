@@ -51,6 +51,7 @@ public partial class MainWindow
         new("worldclock", L.T("Мировое время"), L.T("Время в трёх городах"), WidgetSize.Medium, GMain, ""),
         new("sun", L.T("Солнце"), L.T("Восход, закат и долгота дня"), WidgetSize.Small, GMain, ""),
         new("photos", L.T("Фото"), L.T("Ваши снимки из папки «Изображения», по очереди"), WidgetSize.Medium, GMain, ""),
+        new("stcp", L.T("Автобусы STCP"), L.T("Ближайшие автобусы на вашей остановке"), WidgetSize.Medium, GMain, "\uE806"),
 
         new("todo", L.T("Список дел"), L.T("Отмечайте сделанное, добавляйте новое"), WidgetSize.Medium, GDo, ""),
         new("reminders", L.T("Напоминания"), L.T("Что впереди сегодня и завтра"), WidgetSize.Medium, GDo, ""),
@@ -1047,6 +1048,7 @@ public partial class MainWindow
         "sun" => SunWidget(body, wash),
         "timer" => TimerWidget(body),
         "reminders" => RemindersWidget(body),
+        "stcp" => BusWidget(body),
         "notes" => NotesWidget(body),
         "clipboard" => ClipboardWidget(body),
         "focus" => FocusWidget(body, wash),

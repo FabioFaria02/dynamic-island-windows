@@ -1197,5 +1197,14 @@
  "АВТОБУСЫ STCP (ПОРТУ)": "STCP-BUSSE (PORTO)",
  "Остановка": "Haltestelle",
  "Линии": "Linien",
- "Уведомить за": "Benachrichtigen"
+ "Уведомить за": "Benachrichtigen",
+ "Автобусы STCP": "STCP-Busse",
+ "Ближайшие автобусы на вашей остановке": "Die nächsten Busse an deiner Haltestelle",
+ "Выберите остановку в настройках → Автобусы STCP": "Wähle eine Haltestelle in Einstellungen → STCP-Busse",
+ "Напоминание: когда?": "Erinnerung: wann?",
+ "«в 18:00», «через 10 мин», «завтра 9:00»": "„18:00“, „in 10 min“, „morgen 9:00“",
+ "Поиск в настройках": "Einstellungen durchsuchen",
+ "Остров после ухода курсора": "Insel nach Verlassen",
+ "Автобусы на вкладке «Главная» острова": "Busse auf der Start-Seite der Insel",
+ "Добавить виджет на рабочий стол": "Desktop-Widget hinzufügen"
 }

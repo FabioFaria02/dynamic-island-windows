@@ -200,6 +200,10 @@ public sealed class Settings
     public string StcpHours { get; set; } = "";
     /// <summary>Bluetooth devices: a notice when one connects (with its battery) and when its battery runs low.</summary>
     public bool BluetoothBattery { get; set; } = true;
+    /// <summary>The next buses on the island's Home tab (when a stop is set).</summary>
+    public bool HomeBus { get; set; } = true;
+    /// <summary>Line mode: how long the island stays after the cursor leaves it, in seconds.</summary>
+    public int LineLeaveSeconds { get; set; } = 1;
     /// <summary>Header: "hover" = page dots that turn into icons under the cursor, "always" = icons.</summary>
     public string TabIcons { get; set; } = "hover";
     public int Version { get; set; }

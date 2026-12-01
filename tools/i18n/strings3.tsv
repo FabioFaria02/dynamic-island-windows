@@ -920,3 +920,12 @@ Blip открыт	Blip is open	Blip відкрито	Blip abierto	Blip geöffnet
 Остановка	Stop	Зупинка	Parada	Haltestelle	Paragem	站点
 Линии	Lines	Лінії	Líneas	Linien	Linhas	线路
 Уведомить за	Notify	Сповістити за	Avisar con	Benachrichtigen	Avisar com	提前提醒
+Автобусы STCP	STCP buses	Автобуси STCP	Autobuses STCP	STCP-Busse	Autocarros STCP	STCP 公交
+Ближайшие автобусы на вашей остановке	The next buses at your stop	Найближчі автобуси на вашій зупинці	Los próximos autobuses en tu parada	Die nächsten Busse an deiner Haltestelle	Os próximos autocarros na sua paragem	你所在站点的下一班车
+Выберите остановку в настройках → Автобусы STCP	Pick a stop in Settings → STCP buses	Виберіть зупинку в налаштуваннях → Автобуси STCP	Elige una parada en Ajustes → Autobuses STCP	Wähle eine Haltestelle in Einstellungen → STCP-Busse	Escolha uma paragem em Definições → Autocarros STCP	请在设置 → STCP 公交中选择站点
+Напоминание: когда?	Reminder: when?	Нагадування: коли?	Recordatorio: ¿cuándo?	Erinnerung: wann?	Lembrete: quando?	提醒：什么时候？
+«в 18:00», «через 10 мин», «завтра 9:00»	"at 18:00", "in 10 min", "tomorrow 9:00"	«о 18:00», «через 10 хв», «завтра 9:00»	«a las 18:00», «en 10 min», «mañana 9:00»	„18:00“, „in 10 min“, „morgen 9:00“	«às 18h», «daqui a 10 min», «amanhã às 9h»	“18:00”、“10分钟后”、“明天 9:00”
+Поиск в настройках	Search settings	Пошук у налаштуваннях	Buscar en ajustes	Einstellungen durchsuchen	Pesquisar definições	搜索设置
+Остров после ухода курсора	Island after the cursor leaves	Острів після відходу курсора	Isla tras salir el cursor	Insel nach Verlassen	Ilha depois de tirar o rato	光标离开后灵动岛停留
+Автобусы на вкладке «Главная» острова	Buses on the island's Home tab	Автобуси на вкладці «Головна» острова	Autobuses en la pestaña Inicio de la isla	Busse auf der Start-Seite der Insel	Autocarros no separador Início da ilha	在灵动岛主页显示公交
+Добавить виджет на рабочий стол	Add the desktop widget	Додати віджет на робочий стіл	Añadir el widget al escritorio	Desktop-Widget hinzufügen	Adicionar o widget ao ambiente de trabalho	添加桌面小组件

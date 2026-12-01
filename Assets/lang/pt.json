@@ -1197,5 +1197,14 @@
  "АВТОБУСЫ STCP (ПОРТУ)": "AUTOCARROS STCP (PORTO)",
  "Остановка": "Paragem",
  "Линии": "Linhas",
- "Уведомить за": "Avisar com"
+ "Уведомить за": "Avisar com",
+ "Автобусы STCP": "Autocarros STCP",
+ "Ближайшие автобусы на вашей остановке": "Os próximos autocarros na sua paragem",
+ "Выберите остановку в настройках → Автобусы STCP": "Escolha uma paragem em Definições → Autocarros STCP",
+ "Напоминание: когда?": "Lembrete: quando?",
+ "«в 18:00», «через 10 мин», «завтра 9:00»": "«às 18h», «daqui a 10 min», «amanhã às 9h»",
+ "Поиск в настройках": "Pesquisar definições",
+ "Остров после ухода курсора": "Ilha depois de tirar o rato",
+ "Автобусы на вкладке «Главная» острова": "Autocarros no separador Início da ilha",
+ "Добавить виджет на рабочий стол": "Adicionar o widget ao ambiente de trabalho"
 }

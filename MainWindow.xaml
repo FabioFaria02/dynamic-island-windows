@@ -386,6 +386,18 @@
                   </Grid>
                 </Border>
               </Grid>
+              <!-- STCP: the next buses at the followed stop (Settings > STCP buses) -->
+              <Border x:Name="HomeBus" Style="{StaticResource Tile}" Margin="4,8,4,0" Padding="12,10" Visibility="Collapsed"
+                      Cursor="Hand" MouseLeftButtonUp="HomeBus_MouseUp">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Left" Text="&#xE806;" FontFamily="{StaticResource IconFont}" FontSize="18"
+                             Foreground="#E73324" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="HomeBusStop" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <WrapPanel x:Name="HomeBusList" Margin="0,4,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
               <!-- Claude Code's plan (its task list), live from its hooks -->
               <Border x:Name="ClaudePlanTile" Style="{StaticResource Tile}" Margin="4,8,4,0" Padding="14,10,14,8" Visibility="Collapsed">
                 <v:TaskListView x:Name="ClaudePlanList"/>
@@ -1050,6 +1062,11 @@
                     </StackPanel>
                   </Button>
                 </DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                  <TextBox x:Name="SettingsSearchBox" Style="{StaticResource SoftBox}" Height="30" TextChanged="SettingsSearch_TextChanged"/>
+                  <TextBlock x:Name="SettingsSearchHint" Text="Поиск в настройках" Style="{StaticResource Muted}" Margin="12,0,0,0"
+                             VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
                 <v:RubberStack x:Name="SettingsNav" PillRadius="12"/>
               </DockPanel>
               <ScrollViewer x:Name="SettingsScroll" Grid.Column="1" Margin="12,0,0,0" VerticalScrollBarVisibility="Hidden">
@@ -1316,6 +1333,17 @@
                         </StackPanel>
                       </Border>
                     </DockPanel>
+                    <DockPanel x:Name="LineLeaveRow" Margin="0,0,0,8">
+                      <TextBlock Text="Остров после ухода курсора" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="LineLeaveChips" Orientation="Horizontal">
+                          <RadioButton x:Name="LineLeave0" Style="{StaticResource Segment}" GroupName="LineLeave" Content="0 s" Checked="LineLeave_Checked" Tag="0"/>
+                          <RadioButton x:Name="LineLeave1" Style="{StaticResource Segment}" GroupName="LineLeave" Content="1 s" Checked="LineLeave_Checked" Tag="1"/>
+                          <RadioButton x:Name="LineLeave2" Style="{StaticResource Segment}" GroupName="LineLeave" Content="2 s" Checked="LineLeave_Checked" Tag="2"/>
+                          <RadioButton x:Name="LineLeave3" Style="{StaticResource Segment}" GroupName="LineLeave" Content="3 s" Checked="LineLeave_Checked" Tag="3"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
                     <CheckBox x:Name="YieldSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уступать курсору"/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
                                Text="Курсор пролетает по острову (в игре, по пути к вкладкам) — остров становится прозрачным и пропускает клики к окну под ним. Задержите на нём курсор или упритесь в верхний край — и он вернётся. В играх на весь экран не мешает совсем."/>
@@ -1465,7 +1493,7 @@
                   </StackPanel>
                 </Border>
                   </StackPanel>
-                  <StackPanel Tag="Действия|&#xE756;" Visibility="Collapsed">
+                  <StackPanel Tag="Автобусы STCP|&#xE806;" Visibility="Collapsed">
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <TextBlock Style="{StaticResource Caption}" Text="АВТОБУСЫ STCP (ПОРТУ)"/>
@@ -1496,6 +1524,15 @@
                                Text="Код остановки как на horariostcp.pt (например CF2). Линии и часы — по желанию: «702, 701», «07:30-09:30, 17:00-19:00». Ближайший автобус появляется на острове за 20 минут."/>
                   </StackPanel>
                 </Border>
+                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
+                  <StackPanel>
+                    <CheckBox x:Name="HomeBusSwitch" Style="{StaticResource Switch}" Click="HomeBus_Click" Content="Автобусы на вкладке «Главная» острова"/>
+                    <Button Style="{StaticResource AccentPill}" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="14,7"
+                            Click="AddBusWidget_Click" Content="Добавить виджет на рабочий стол"/>
+                  </StackPanel>
+                </Border>
+                  </StackPanel>
+                  <StackPanel Tag="Действия|&#xE756;" Visibility="Collapsed">
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <TextBlock Text="Команда для кнопки «Команда»" Margin="0,0,0,6"/>

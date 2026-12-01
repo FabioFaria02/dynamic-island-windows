@@ -224,7 +224,7 @@ public partial class MainWindow
         }
 
         // "напомни позвонить маме в 19:00", "remind … через 20 мин"
-        var rm = Regex.Match(q, @"^(?:напомни(?:ть)?|нагадай|remind(?: me)?|recuérdame|erinnere(?: mich)?|lembre(?:-me)?|lembra(?:-me)?|relembra(?:-me)?|提醒)\s+(.+)$", RegexOptions.IgnoreCase);
+        var rm = Regex.Match(q, @"^(?:напомни(?:ть)?|нагадай|remind(?: me)?|recuérdame|erinnere(?: mich)?|lembre(?:-me)?|lembra(?:-me)?|relembra(?:-me)?|lembrete|lembrar|avisa(?:-me)?|reminder|提醒)\s*[:,]?\s+(.+)$", RegexOptions.IgnoreCase);
         if (rm.Success)
         {
             var rest = rm.Groups[1].Value;
@@ -243,6 +243,10 @@ public partial class MainWindow
                     ShowToast("", L.T("Напомню ") + when.Value.ToString(L.T("dd.MM в HH:mm")), title);
                 }));
             }
+            else
+                // no time yet: say how to write one, instead of showing nothing
+                list.Add(new CommandItem(L.T("Напоминание: когда?"), L.T("«в 18:00», «через 10 мин», «завтра 9:00»"), "\uE787", () =>
+                    ShowToast("\uE787", L.T("Напоминание: когда?"), L.T("«в 18:00», «через 10 мин», «завтра 9:00»"))));
         }
 
         // island actions
