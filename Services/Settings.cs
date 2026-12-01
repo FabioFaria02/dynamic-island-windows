@@ -305,6 +305,10 @@ public sealed class Settings
     public bool AutoUpdateCheck { get; set; } = true;
     /// <summary>A newer release installs by itself at a quiet moment (no click on the notice needed).</summary>
     public bool AutoInstallUpdates { get; set; } = true;
+    /// <summary>Claude Code's task list as a little island beside the main one ("3/7 · what it does now").</summary>
+    public bool ClaudeProgress { get; set; } = true;
+    /// <summary>Keep Windows' own volume / brightness pop-up hidden (Windows 10; Windows 11 doesn't allow it).</summary>
+    public bool HideWindowsOsd { get; set; }
     /// <summary>Apps pinned to the row at the bottom of Home.</summary>
     public List<string> DockApps { get; set; } = [];
     public bool HomeApps { get; set; } = true;

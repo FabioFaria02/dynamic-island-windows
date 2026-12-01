@@ -90,6 +90,7 @@ public partial class MainWindow
         QuietToBox.Text = _settings.QuietTo;
         BtBatterySwitch.IsChecked = _settings.BluetoothBattery;
         RefreshBusSettings();
+        RefreshOsdHint();
         foreach (RadioButton chip in LineLeaveChips.Children)
             chip.IsChecked = (string)chip.Tag == NearestStep(_settings.LineLeaveSeconds, [0, 1, 2, 3]).ToString();
     }

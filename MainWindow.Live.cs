@@ -146,6 +146,8 @@ public partial class MainWindow
         UpdateLiveDots(pick.Id);
         UpdateDiscordPill();
         UpdateBusPill();
+        UpdateClaudePill();
+        if (_tickCount % 12 == 0) KeepWindowsOsd();
 
         LiveSlot.Visibility = icon != null ? Visibility.Visible : Visibility.Collapsed;
         if (icon != null)

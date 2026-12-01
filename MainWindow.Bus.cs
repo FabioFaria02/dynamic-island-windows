@@ -132,19 +132,19 @@ public partial class MainWindow
     private bool _busPillShown;
     private string _busPillKey = "";
 
-    /// <summary>Every 250 ms (from UpdateLive): the little bus island beside the main one, while the island shows.</summary>
+    /// <summary>Every 250 ms (from UpdateLive): the little bus island beside the folded pill.</summary>
     private void UpdateBusPill()
     {
         var next = _settings.StcpPlace == "side" && BusActive ? BusesNow().Take(2).ToList() : [];
-        bool want = next.Count > 0 && next[0].Min <= Math.Max(1, _settings.StcpShowMinutes)
-                    && !_hidden && !_fullscreenHidden && !_recording.IsRecording && IsLoaded;
+        bool want = next.Count > 0 && next[0].Min <= Math.Max(1, _settings.StcpShowMinutes) && SideRoom;
+        // it waits for the main island to land (grown out of the line, dropped in) before it comes
+        if (want && !_busPillShown && !(_w.IsSettled && _h.IsSettled)) return;
         if (!want)
         {
-            if (_busPillShown) FadeBusPill(false);
+            if (_busPillShown) FadeSide(_busPill!, false, ref _busPillShown);
             return;
         }
         EnsureBusPill();
-        // the soonest bus, and the one after it when it is close too
         var key = string.Join("|", next.Select(x => x.B.A.TripId + ":" + x.Min));
         if (key != _busPillKey)
         {
@@ -154,7 +154,7 @@ public partial class MainWindow
             {
                 if (i > 0 && next[i].Min > _settings.StcpShowMinutes) break;
                 var (b, min) = next[i];
-                if (i > 0) _busPillRow.Children.Add(new Border { Width = 1, Height = 16, Margin = new Thickness(8, 0, 8, 0), Background = (Brush)FindResource("TrackBg") });
+                if (i > 0) _busPillRow.Children.Add(new Border { Width = 1, Height = 14, Margin = new Thickness(8, 0, 8, 0), Background = (Brush)FindResource("TrackBg") });
                 var badge = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 1, 6, 1), Background = RouteBrush(b.A), VerticalAlignment = VerticalAlignment.Center };
                 badge.Child = new TextBlock { Text = b.A.Line, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
                 var when = new TextBlock { Text = MinText(min), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -164,45 +164,23 @@ public partial class MainWindow
                 _busPillRow.Children.Add(when);
             }
             _busPill!.ToolTip = string.Join("\n", next.Select(x => $"{x.B.A.Line} → {x.B.A.Headsign} · {MinText(x.Min)} ({x.B.Stop})"));
+            _busPill.Tag = null;   // its width changed: measure again
         }
-        if (!PlaceBeside(_busPill!, SideTaken)) { if (_busPillShown) FadeBusPill(false); return; }
-        if (!_busPillShown) FadeBusPill(true);
+        if (!PlaceSide(_busPill!, SideTaken, _busPillShown)) { if (_busPillShown) FadeSide(_busPill!, false, ref _busPillShown); return; }
+        if (!_busPillShown) FadeSide(_busPill!, true, ref _busPillShown);
     }
 
     private void EnsureBusPill()
     {
         if (_busPill != null) return;
-        if (_sideLayer == null) { _sideLayer = new Canvas(); Root.Children.Add(_sideLayer); }
-        var icon = new TextBlock { Text = "", FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 13, Margin = new Thickness(4, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        var icon = new TextBlock { Text = "\uE806", FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 13, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
         icon.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
         _busPillRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         row.Children.Add(icon);
         row.Children.Add(_busPillRow);
-        _busPill = new Border
-        {
-            CornerRadius = new CornerRadius(18), Padding = new Thickness(8, 6, 12, 6), Child = row, Opacity = 0, Cursor = Cursors.Hand,
-            BorderThickness = new Thickness(1), RenderTransformOrigin = new Point(0, 0.5), RenderTransform = new ScaleTransform(0.6, 0.6),
-            Visibility = Visibility.Collapsed,
-        };
-        _busPill.SetResourceReference(Border.BackgroundProperty, "IslandBg");
-        _busPill.SetResourceReference(Border.BorderBrushProperty, "GlassRim");
+        _busPill = SideShell(row);
         _busPill.MouseLeftButtonUp += (_, e) => { if (!e.Handled) OpenTab(TabHome); };
-        _sideLayer.Children.Add(_busPill);
-    }
-
-    private void FadeBusPill(bool show)
-    {
-        if (_busPill == null) return;
-        _busPillShown = show;
-        if (show) _busPill.Visibility = Visibility.Visible;
-        var fade = new DoubleAnimation(show ? 1 : 0, TimeSpan.FromMilliseconds(show ? 220 : 160));
-        if (!show) fade.Completed += (_, _) => { if (!_busPillShown) _busPill.Visibility = Visibility.Collapsed; };
-        _busPill.BeginAnimation(OpacityProperty, fade);
-        var pop = new DoubleAnimation(show ? 1 : 0.7, TimeSpan.FromMilliseconds(show ? 420 : 160))
-        { EasingFunction = show ? new BackEase { Amplitude = 0.4, EasingMode = EasingMode.EaseOut } : null };
-        ((ScaleTransform)_busPill.RenderTransform).BeginAnimation(ScaleTransform.ScaleXProperty, pop);
-        ((ScaleTransform)_busPill.RenderTransform).BeginAnimation(ScaleTransform.ScaleYProperty, pop);
     }
 
     /// <summary>The quick switch (island menu, Home card, Alt+Space "autocarro"): the second island on or off.</summary>

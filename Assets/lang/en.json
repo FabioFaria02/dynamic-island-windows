@@ -1230,5 +1230,13 @@
  "Не показывать": "Don't show",
  "Когда показывать": "When to show",
  "В выбранные часы": "In the chosen hours",
- "Уведомление за": "Notify"
+ "Уведомление за": "Notify",
+ "Режим линии включён": "Line mode on",
+ "Остров всегда на виду": "Island always shown",
+ "Ctrl+Alt+L — переключить": "Ctrl+Alt+L to switch",
+ "думает…": "thinking…",
+ "Индикатор острова остаётся. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "The island's own indicator stays. Windows itself shows no Caps Lock pop-up: if one appears, it comes from the laptop maker's app — switch it off there.",
+ "В Windows 11 системный индикатор громкости нельзя скрыть из другой программы. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "On Windows 11 the system volume pop-up can't be hidden by another app. Windows itself shows no Caps Lock pop-up: if one appears, it comes from the laptop maker's app — switch it off there.",
+ "Скрывать системный индикатор громкости Windows": "Hide Windows' own volume pop-up",
+ "Прогресс задач Claude Code рядом с островом": "Claude Code's task progress beside the island"
 }

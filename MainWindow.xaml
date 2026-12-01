@@ -66,7 +66,7 @@
           </MenuItem>
           <MenuItem Header="Изменить размер…" Click="EditSize_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE740;"/></MenuItem.Icon></MenuItem>
           <MenuItem Header="Выровнять по центру" Click="ResetPosition_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE8E3;"/></MenuItem.Icon></MenuItem>
-          <MenuItem x:Name="BusMenuItem" Header="Автобус рядом с островом" IsCheckable="True" Click="BusMenu_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE806;"/></MenuItem.Icon></MenuItem>
+          <MenuItem x:Name="BusMenuItem" Header="Автобус рядом с островом" InputGestureText="Ctrl+Alt+B" IsCheckable="True" Click="BusMenu_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE806;"/></MenuItem.Icon></MenuItem>
           <MenuItem Header="Сменить тему" InputGestureText="Ctrl+Alt+T" Click="ToggleTheme_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE790;"/></MenuItem.Icon></MenuItem>
           <Separator/>
           <MenuItem Header="Спрятать (смахнуть вверх)" InputGestureText="Ctrl+Alt+I" Click="HideIsland_Click"><MenuItem.Icon><TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE70E;"/></MenuItem.Icon></MenuItem>
@@ -1380,6 +1380,8 @@
                     <CheckBox x:Name="CapsSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Показывать Caps Lock"/>
                     <CheckBox x:Name="LayoutSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Показывать смену раскладки"/>
                     <CheckBox x:Name="LevelsSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Показывать громкость и яркость рядом с островом"/>
+                    <CheckBox x:Name="HideWindowsOsdSwitch" Style="{StaticResource Switch}" Click="HideWindowsOsd_Click" Content="Скрывать системный индикатор громкости Windows"/>
+                    <TextBlock x:Name="HideWindowsOsdHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,8"/>
                     <CheckBox x:Name="ProgressSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Копирование, распаковка и другие долгие задачи — на острове"/>
                     <CheckBox x:Name="MonitorSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Переходить на монитор, где сейчас курсор"/>
                     <CheckBox x:Name="DiscordShowSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Показывать звонок Discord на острове"/>
@@ -1597,6 +1599,8 @@
                       <Border/>
                     </DockPanel>
                     <TextBlock x:Name="ClaudeHooksStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <CheckBox x:Name="ClaudeProgressSwitch" Style="{StaticResource Switch}" Margin="0,8,0,0" Click="ClaudeProgress_Click"
+                              Content="Прогресс задач Claude Code рядом с островом"/>
                   </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">

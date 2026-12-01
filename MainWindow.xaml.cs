@@ -3300,7 +3300,7 @@ public partial class MainWindow : Window
         ApplyCaptureExclusion();
         Native.AddClipboardFormatListener(_hwnd);
         uint mods = Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT;
-        foreach (var (id, vk, name) in new[] { (1, 0x49u, "I"), (2, 0x54u, "T"), (3, 0x53u, "S"), (4, 0x52u, "R") })
+        foreach (var (id, vk, name) in new[] { (1, 0x49u, "I"), (2, 0x54u, "T"), (3, 0x53u, "S"), (4, 0x52u, "R"), (8, 0x42u, "B"), (9, 0x4Cu, "L") })
             if (!Native.RegisterHotKey(_hwnd, id, mods, vk))
                 Log.Write($"Ctrl+Alt+{name} is taken by another program");
         RegisterCommandHotkey();
@@ -3397,6 +3397,8 @@ public partial class MainWindow : Window
                 case 4: _ = RunAction("record"); break;
                 case 5 or 6: ToggleCommandBar(); break;
                 case 7: ToggleOpenFromKeyboard(); break;
+                case 8: ToggleBusSide(); break;      // Ctrl+Alt+B: the bus island beside the main one
+                case 9: ToggleLineMode(); break;     // Ctrl+Alt+L: always shown / only from the line
             }
             handled = true;
         }

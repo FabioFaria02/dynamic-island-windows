@@ -1230,5 +1230,13 @@
  "Не показывать": "Nicht zeigen",
  "Когда показывать": "Wann zeigen",
  "В выбранные часы": "In den gewählten Zeiten",
- "Уведомление за": "Benachrichtigen"
+ "Уведомление за": "Benachrichtigen",
+ "Режим линии включён": "Linienmodus an",
+ "Остров всегда на виду": "Insel immer sichtbar",
+ "Ctrl+Alt+L — переключить": "Strg+Alt+L zum Umschalten",
+ "думает…": "denkt nach…",
+ "Индикатор острова остаётся. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "Die Anzeige der Insel bleibt. Windows selbst zeigt keine Feststelltaste an: Erscheint eine, kommt sie von der App des Laptop-Herstellers – dort ausschalten.",
+ "В Windows 11 системный индикатор громкости нельзя скрыть из другой программы. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "Unter Windows 11 lässt sich die Lautstärkeanzeige des Systems nicht von einer anderen App ausblenden. Windows selbst zeigt keine Feststelltaste an: Erscheint eine, kommt sie von der App des Laptop-Herstellers – dort ausschalten.",
+ "Скрывать системный индикатор громкости Windows": "Lautstärkeanzeige von Windows ausblenden",
+ "Прогресс задач Claude Code рядом с островом": "Aufgabenfortschritt von Claude Code neben der Insel"
 }

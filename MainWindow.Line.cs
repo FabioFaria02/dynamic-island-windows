@@ -94,6 +94,20 @@ public partial class MainWindow
         MorphTo(TargetSize(_mode));
     }
 
+    /// <summary>Ctrl+Alt+L: the island always shown, or tucked into the line until the cursor comes.</summary>
+    private void ToggleLineMode()
+    {
+        _settings.LineMode = !_settings.LineMode;
+        _settings.Save();
+        ApplyLineMode();
+        if (LineModeSwitch != null)
+        {
+            LineModeSwitch.IsChecked = _settings.LineMode;
+            LineHoverRow.IsEnabled = LineAfterRow.IsEnabled = _settings.LineMode;
+        }
+        ShowToast("", _settings.LineMode ? L.T("Режим линии включён") : L.T("Остров всегда на виду"), L.T("Ctrl+Alt+L — переключить"));
+    }
+
     /// <summary>Line mode turned on or off in the settings.</summary>
     private void ApplyLineMode()
     {

@@ -17,6 +17,9 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Aurora glass** themes (blue, rose, light): frosted glass tinted from the accent to a deeper hue, a soft light on top, a bright rim and a coloured glow.
 - **Buses as a second island** beside the main one (the character stays), several stops each with its own lines, small cards per bus on Home, and a quick switch in the island's menu, on the Home card and in Alt+Space ("autocarro").
 - **Updates by itself**: every build of this fork on GitHub is a release; the island checks every 30 minutes and installs it at a quiet moment.
+- **Side islands placed properly**: the bus (and the new Claude Code progress island) stand where the folded pill will rest, as tall and round as it, come once it has landed and glide when it changes; they step aside while the island is open.
+- **Shortcuts**: Ctrl+Alt+B the bus island on/off, Ctrl+Alt+L line mode on/off.
+- Windows' own volume pop-up can be hidden (Windows 10).
 - **Search in Settings**: type a word, the sections with it stay and the setting lights up.
 - Line mode: how long the island stays after the cursor leaves (0–3 s). Reminders also take "lembrete …" and say how to write the time when it is missing.
 
@@ -33,6 +36,9 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Темы **«Сияющее стекло»** (синяя, роза, светлая): матовое стекло с переливом от акцента к более глубокому оттенку, мягкий свет сверху, яркий ободок и цветное свечение.
 - **Автобус вторым островом** рядом с основным (персонаж остаётся), несколько остановок со своими линиями, маленькие карточки автобусов на «Главной» и быстрый переключатель в меню острова, на карточке и в Alt+Пробел («autocarro»).
 - **Обновляется сам**: каждая сборка этого форка на GitHub — выпуск; остров проверяет каждые 30 минут и ставит его, когда вы им не пользуетесь.
+- **Острова сбоку на своём месте**: автобус (и новый остров прогресса Claude Code) стоят там, где свёрнутая пилюля остановится, той же высоты и формы, появляются, когда она приземлилась, и плавно переезжают; пока остров открыт, их нет.
+- **Сочетания клавиш**: Ctrl+Alt+B — автобус рядом, Ctrl+Alt+L — режим линии.
+- Системный индикатор громкости Windows можно скрыть (Windows 10).
 - **Поиск в настройках**: введите слово — останутся разделы с ним, а сама настройка подсветится.
 - Режим линии: сколько остров держится после ухода курсора (0–3 с). Напоминания понимают и «lembrete …» и подсказывают, как написать время, если его нет.
 

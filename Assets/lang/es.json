@@ -1230,5 +1230,13 @@
  "Не показывать": "No mostrar",
  "Когда показывать": "Cuándo mostrar",
  "В выбранные часы": "En las horas elegidas",
- "Уведомление за": "Avisar con"
+ "Уведомление за": "Avisar con",
+ "Режим линии включён": "Modo línea activado",
+ "Остров всегда на виду": "Isla siempre visible",
+ "Ctrl+Alt+L — переключить": "Ctrl+Alt+L para cambiar",
+ "думает…": "pensando…",
+ "Индикатор острова остаётся. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "El indicador de la isla se queda. Windows no muestra Bloq Mayús por sí mismo: si aparece, es la app del fabricante del portátil; desactívalo allí.",
+ "В Windows 11 системный индикатор громкости нельзя скрыть из другой программы. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "En Windows 11 el indicador de volumen del sistema no se puede ocultar desde otra app. Windows no muestra Bloq Mayús por sí mismo: si aparece, es la app del fabricante del portátil; desactívalo allí.",
+ "Скрывать системный индикатор громкости Windows": "Ocultar el indicador de volumen de Windows",
+ "Прогресс задач Claude Code рядом с островом": "Progreso de tareas de Claude Code junto a la isla"
 }
