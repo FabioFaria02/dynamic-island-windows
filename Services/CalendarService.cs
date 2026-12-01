@@ -71,14 +71,15 @@ public sealed partial class CalendarService
 
     // -------------------------------------------------------------- "when" parsing for quick reminders
 
-    /// <summary>"18:30", "завтра 9:00", "через 20 мин", "через 2 ч", "15.11 14:00".</summary>
+    /// <summary>"18:30", "завтра 9:00", "через 20 мин", "через 2 ч", "15.11 14:00"; in Portuguese also "às 18h",
+    /// "18h30", "daqui a 10 min", "amanhã às 9h".</summary>
     public static DateTime? ParseWhen(string s)
     {
         s = s.Trim().ToLowerInvariant();
         var now = DateTime.Now;
 
         // "через 20 мин", "in 20 min", "en 2 h", "em 20 min", "20分钟后"
-        var rel = Regex.Match(s, @"(?:через|in|en|em|dentro de)\s+(\d+)\s*(мин|м|хв|min|m|ч|час|год|h|hr|hour|std|stunde|hora)");
+        var rel = Regex.Match(s, @"(?:через|in|en|em|dentro de|daqui a)\s+(\d+)\s*(мин|м|хв|min|m|ч|час|год|h|hr|hour|std|stunde|hora)");
         if (!rel.Success) rel = Regex.Match(s, @"(\d+)\s*(分钟|小时)后?");
         if (rel.Success)
         {
@@ -106,11 +107,12 @@ public sealed partial class CalendarService
         }
 
         var time = Regex.Match(s, @"(\d{1,2})[:.](\d{2})");
+        if (!time.Success) time = Regex.Match(s, @"\b(\d{1,2})h(\d{2})?\b");   // "18h", "18h30"
         if (!time.Success) time = Regex.Match(s, @"\b(\d{1,2})\b()");
         if (!time.Success) return date.Success ? day.AddHours(9) : null;
 
         int h = int.Parse(time.Groups[1].Value);
-        int min = time.Groups[2].Value.Length > 0 ? int.Parse(time.Groups[2].Value) : 0;
+        int min = time.Groups[2].Success && time.Groups[2].Value.Length > 0 ? int.Parse(time.Groups[2].Value) : 0;
         if (h > 23 || min > 59) return null;
         var result = day.AddHours(h).AddMinutes(min);
         if (!date.Success && !isTomorrow && result < now) result = result.AddDays(1); // "9:00" later today or tomorrow

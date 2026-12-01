@@ -183,6 +183,23 @@ public sealed class Settings
     public int NotificationSeconds { get; set; } = 6;
     /// <summary>Line mode: after a notification, how long the folded island stays before going back into the line (0 = at once).</summary>
     public int LineAfterNotificationSeconds { get; set; } = 3;
+    /// <summary>Notifications only from these programs (parts of their names, e.g. "WhatsApp"); empty = from all.</summary>
+    public List<string> NotifyOnlyApps { get; set; } = [];
+    /// <summary>Quiet hours: messages only add to the unread count, "22:00" to "08:00"; empty = never quiet.</summary>
+    public string QuietFrom { get; set; } = "";
+    public string QuietTo { get; set; } = "";
+    /// <summary>STCP (Porto buses): the stop to follow ("CF2"); empty = off.</summary>
+    public string StcpStop { get; set; } = "";
+    /// <summary>Only these lines at that stop ("702, 701"); empty = all.</summary>
+    public string StcpLines { get; set; } = "";
+    /// <summary>The next bus shows on the island when it is this many minutes away or less.</summary>
+    public int StcpShowMinutes { get; set; } = 20;
+    /// <summary>A notification when a bus is this many minutes away (0 = none).</summary>
+    public int StcpAlertMinutes { get; set; } = 5;
+    /// <summary>When to follow the stop, "07:30-09:30" (several with commas); empty = always.</summary>
+    public string StcpHours { get; set; } = "";
+    /// <summary>Bluetooth devices: a notice when one connects (with its battery) and when its battery runs low.</summary>
+    public bool BluetoothBattery { get; set; } = true;
     /// <summary>Header: "hover" = page dots that turn into icons under the cursor, "always" = icons.</summary>
     public string TabIcons { get; set; } = "hover";
     public int Version { get; set; }

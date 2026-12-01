@@ -1431,6 +1431,20 @@
                         </StackPanel>
                       </Border>
                     </DockPanel>
+                    <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Только от этих приложений" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                      <TextBox x:Name="NotifyOnlyBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="NotifyFilter_LostFocus"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Через запятую: WhatsApp, Telegram. Пусто — от всех. Остальные только увеличивают счётчик."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                      <TextBlock Text="Тихие часы с" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                      <TextBox x:Name="QuietFromBox" Style="{StaticResource SoftBox}" Width="64" Height="30" LostFocus="NotifyFilter_LostFocus"/>
+                      <TextBlock Text="до" FontSize="12.5" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                      <TextBox x:Name="QuietToBox" Style="{StaticResource SoftBox}" Width="64" Height="30" LostFocus="NotifyFilter_LostFocus"/>
+                    </StackPanel>
+                    <TextBlock x:Name="QuietHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" Text="Например 22:00 и 08:00. Пусто — выключено."/>
+                    <CheckBox x:Name="BtBatterySwitch" Style="{StaticResource Switch}" Click="BtBattery_Click" Content="Устройства Bluetooth: подключение и заряд"/>
                     <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Click="Autostart_Click" Content="Запускать вместе с Windows"/>
                     <CheckBox x:Name="CleanDesktopSwitch" Style="{StaticResource Switch}" Click="CleanDesktopSwitch_Click"
                               Content="Чистый рабочий стол: прятать значки"/>
@@ -1452,6 +1466,36 @@
                 </Border>
                   </StackPanel>
                   <StackPanel Tag="Действия|&#xE756;" Visibility="Collapsed">
+                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Text="АВТОБУСЫ STCP (ПОРТУ)"/>
+                    <DockPanel Margin="0,10,0,6">
+                      <TextBlock Text="Остановка" FontSize="12.5" VerticalAlignment="Center" Width="120"/>
+                      <TextBox x:Name="StcpStopBox" Style="{StaticResource SoftBox}" Width="90" Height="30" HorizontalAlignment="Left" LostFocus="Stcp_LostFocus"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Линии" FontSize="12.5" VerticalAlignment="Center" Width="120"/>
+                      <TextBox x:Name="StcpLinesBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="Stcp_LostFocus"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Часы" FontSize="12.5" VerticalAlignment="Center" Width="120"/>
+                      <TextBox x:Name="StcpHoursBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="Stcp_LostFocus"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Уведомить за" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="StcpAlertChips" Orientation="Horizontal">
+                          <RadioButton x:Name="StcpAlert0" Style="{StaticResource Segment}" GroupName="StcpAlert" Content="—" Checked="StcpAlert_Checked" Tag="0"/>
+                          <RadioButton x:Name="StcpAlert3" Style="{StaticResource Segment}" GroupName="StcpAlert" Content="3 min" Checked="StcpAlert_Checked" Tag="3"/>
+                          <RadioButton x:Name="StcpAlert5" Style="{StaticResource Segment}" GroupName="StcpAlert" Content="5 min" Checked="StcpAlert_Checked" Tag="5"/>
+                          <RadioButton x:Name="StcpAlert10" Style="{StaticResource Segment}" GroupName="StcpAlert" Content="10 min" Checked="StcpAlert_Checked" Tag="10"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
+                    <TextBlock x:Name="StcpStatus" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                               Text="Код остановки как на horariostcp.pt (например CF2). Линии и часы — по желанию: «702, 701», «07:30-09:30, 17:00-19:00». Ближайший автобус появляется на острове за 20 минут."/>
+                  </StackPanel>
+                </Border>
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <TextBlock Text="Команда для кнопки «Команда»" Margin="0,0,0,6"/>

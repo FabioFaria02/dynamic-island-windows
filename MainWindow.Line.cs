@@ -133,6 +133,13 @@ public partial class MainWindow
         TryCollapse();
     }
 
+    /// <summary>
+    /// The cursor still counts as on the open island. In line mode the gap between a floating island and the top edge
+    /// counts too: the cursor comes down from the line through it, and folding there brought the line back under the
+    /// cursor, which opened the island again, over and over.
+    /// </summary>
+    private bool CursorKeepsOpen() => _settings.LineMode ? CursorNearIsland() : CursorOnIsland();
+
     /// <summary>On the island, or in the gap between it and the top edge of the screen (where the line was).</summary>
     private bool CursorNearIsland()
     {

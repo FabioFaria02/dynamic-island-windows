@@ -892,3 +892,31 @@ Alt+Space занят другой программой — работает Ctrl
 Время уведомления	Notification time	Час сповіщення	Duración de la notificación	Anzeigedauer	Tempo da notificação	通知显示时长
 Скачать	Download	Завантажити	Descargar	Herunterladen	Transferir	下载
 Остров после уведомления	Island after a notification	Острів після сповіщення	Isla tras una notificación	Insel nach Benachrichtigung	Ilha depois da notificação	通知后灵动岛停留
+{0} · сообщений: {1}	{0} · {1} messages	{0} · повідомлень: {1}	{0} · {1} mensajes	{0} · {1} Nachrichten	{0} · {1} mensagens	{0} · {1} 条消息
+Тихо с {0} до {1}: сообщения только увеличивают счётчик.	Quiet from {0} to {1}: messages only add to the count.	Тихо з {0} до {1}: повідомлення лише збільшують лічильник.	Silencio de {0} a {1}: los mensajes solo suman al contador.	Ruhe von {0} bis {1}: Nachrichten erhöhen nur den Zähler.	Silêncio das {0} às {1}: as mensagens só aumentam o contador.	{0} 至 {1} 静音：消息只计入未读数。
+Например 22:00 и 08:00. Пусто — выключено.	For example 22:00 and 08:00. Empty = off.	Наприклад 22:00 і 08:00. Порожньо — вимкнено.	Por ejemplo 22:00 y 08:00. Vacío = desactivado.	Zum Beispiel 22:00 und 08:00. Leer = aus.	Por exemplo 22:00 e 08:00. Vazio = desligado.	例如 22:00 和 08:00。留空即关闭。
+Остановка {0} не найдена	Stop {0} not found	Зупинку {0} не знайдено	Parada {0} no encontrada	Haltestelle {0} nicht gefunden	Paragem {0} não encontrada	未找到站点 {0}
+Нет связи с STCP	Can't reach STCP	Немає зв'язку з STCP	Sin conexión con STCP	Keine Verbindung zu STCP	Sem ligação à STCP	无法连接 STCP
+Подъезжает	Arriving	Під'їжджає	Llegando	Kommt gleich	A chegar	即将到站
+опаздывает	running late	запізнюється	con retraso	verspätet	atrasado	晚点
+Код остановки как на horariostcp.pt (например CF2). Линии и часы — по желанию: «702, 701», «07:30-09:30, 17:00-19:00». Ближайший автобус появляется на острове за 20 минут.	The stop code as on horariostcp.pt (e.g. CF2). Lines and hours are optional: "702, 701", "07:30-09:30, 17:00-19:00". The next bus shows on the island 20 minutes ahead.	Код зупинки як на horariostcp.pt (наприклад CF2). Лінії та години — за бажанням: «702, 701», «07:30-09:30, 17:00-19:00». Найближчий автобус з'являється на острові за 20 хвилин.	El código de la parada como en horariostcp.pt (p. ej. CF2). Líneas y horas son opcionales: «702, 701», «07:30-09:30, 17:00-19:00». El próximo autobús aparece en la isla 20 minutos antes.	Der Haltestellencode wie auf horariostcp.pt (z. B. CF2). Linien und Zeiten sind optional: „702, 701“, „07:30-09:30, 17:00-19:00“. Der nächste Bus erscheint 20 Minuten vorher auf der Insel.	O código da paragem como no horariostcp.pt (ex.: CF2). Linhas e horário são opcionais: «702, 701», «07:30-09:30, 17:00-19:00». O próximo autocarro aparece na ilha 20 minutos antes.	站点代码同 horariostcp.pt（如 CF2）。线路和时段可选：“702, 701”、“07:30-09:30, 17:00-19:00”。下一班车提前 20 分钟显示在灵动岛上。
+Сейчас вне выбранных часов.	Outside the chosen hours right now.	Зараз поза вибраними годинами.	Ahora fuera del horario elegido.	Gerade außerhalb der gewählten Zeiten.	Agora fora do horário escolhido.	当前不在所选时段内。
+автобусов пока нет	no buses yet	автобусів поки немає	aún no hay autobuses	noch keine Busse	ainda sem autocarros	暂无车辆
+Подключено · заряд {0}%	Connected · battery {0}%	Підключено · заряд {0}%	Conectado · batería {0}%	Verbunden · Akku {0}%	Ligado · bateria {0}%	已连接 · 电量 {0}%
+Подключено	Connected	Підключено	Conectado	Verbunden	Ligado	已连接
+Низкий заряд · {0}	Low battery · {0}	Низький заряд · {0}	Batería baja · {0}	Akku schwach · {0}	Bateria fraca · {0}	电量低 · {0}
+Осталось {0}%	{0}% left	Залишилось {0}%	Queda {0}%	Noch {0}%	Restam {0}%	剩余 {0}%
+Blip не найден	Blip not found	Blip не знайдено	No se encontró Blip	Blip nicht gefunden	Blip não encontrado	未找到 Blip
+Установите Blip с blip.net	Install Blip from blip.net	Встановіть Blip з blip.net	Instala Blip desde blip.net	Installiere Blip von blip.net	Instale o Blip a partir de blip.net	请从 blip.net 安装 Blip
+Blip открыт	Blip is open	Blip відкрито	Blip abierto	Blip geöffnet	Blip aberto	Blip 已打开
+Файлы в буфере: вставьте в Blip (Ctrl+V) или выберите телефон	Files are on the clipboard: paste them into Blip (Ctrl+V) or pick the phone	Файли в буфері: вставте в Blip (Ctrl+V) або виберіть телефон	Archivos en el portapapeles: pégalos en Blip (Ctrl+V) o elige el teléfono	Dateien in der Zwischenablage: in Blip einfügen (Strg+V) oder das Handy wählen	Ficheiros na área de transferência: cole no Blip (Ctrl+V) ou escolha o telemóvel	文件已复制：粘贴到 Blip（Ctrl+V）或选择手机
+Отправить в Blip	Send with Blip	Надіслати в Blip	Enviar con Blip	Mit Blip senden	Enviar pelo Blip	用 Blip 发送
+Только от этих приложений	Only from these apps	Лише від цих застосунків	Solo de estas apps	Nur von diesen Apps	Só destas apps	仅限这些应用
+Через запятую: WhatsApp, Telegram. Пусто — от всех. Остальные только увеличивают счётчик.	Comma-separated: WhatsApp, Telegram. Empty = all. The others only add to the count.	Через кому: WhatsApp, Telegram. Порожньо — від усіх. Інші лише збільшують лічильник.	Separadas por comas: WhatsApp, Telegram. Vacío = todas. Las demás solo suman al contador.	Durch Kommas getrennt: WhatsApp, Telegram. Leer = alle. Die anderen erhöhen nur den Zähler.	Separadas por vírgulas: WhatsApp, Telegram. Vazio = todas. As outras só aumentam o contador.	用逗号分隔：WhatsApp, Telegram。留空即全部。其他应用只计入未读数。
+Тихие часы с	Quiet hours from	Тихі години з	Horas de silencio de	Ruhezeit von	Silêncio das	静音时段从
+до	to	до	a	bis	às	至
+Устройства Bluetooth: подключение и заряд	Bluetooth devices: connecting and battery	Пристрої Bluetooth: підключення і заряд	Dispositivos Bluetooth: conexión y batería	Bluetooth-Geräte: Verbindung und Akku	Dispositivos Bluetooth: ligação e bateria	蓝牙设备：连接与电量
+АВТОБУСЫ STCP (ПОРТУ)	STCP BUSES (PORTO)	АВТОБУСИ STCP (ПОРТУ)	AUTOBUSES STCP (OPORTO)	STCP-BUSSE (PORTO)	AUTOCARROS STCP (PORTO)	STCP 公交（波尔图）
+Остановка	Stop	Зупинка	Parada	Haltestelle	Paragem	站点
+Линии	Lines	Лінії	Líneas	Linien	Linhas	线路
+Уведомить за	Notify	Сповістити за	Avisar con	Benachrichtigen	Avisar com	提前提醒

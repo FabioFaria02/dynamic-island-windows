@@ -2,6 +2,28 @@
 
 All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русская версия каждого пункта — ниже английской.
 
+## 2.2.1 — 2026-12-01
+
+- **Line mode.** Settings → Behaviour: at rest the island is a thin line at the top edge. Resting the cursor on it opens the island (or shows the folded pill, as you choose); leaving folds it into the line again. Notifications still drop down, and you choose how long the island stays afterwards.
+- **Smooth motion** (Settings → Appearance): softer springs, no blur while moving, pages that cross-fade, and animations at your screen's refresh rate.
+- **Notification cards**: the app's icon, two or three lines, emoji, Open / Copy code buttons, a close cross and a line running down the time. Several messages from one chat join one card; the wheel goes through them. "Open" now brings the app back even from the tray.
+- **Only from these apps and quiet hours** for notifications, and how long they stay.
+- **STCP buses (Porto)**: follow a stop; the next bus shows on the island and a notification comes a few minutes before it arrives.
+- **Bluetooth devices**: a notice when one connects (with its battery) and when its battery runs low.
+- **Send with Blip**: drop files on the island.
+- **Reminders in Portuguese**: "lembra-me às 18h de ligar à mãe", "daqui a 10 min".
+- Updates come from this fork's own releases.
+
+- **Режим линии.** Настройки → Поведение: в покое остров — тонкая линия у верхнего края. Курсор на линии открывает остров (или показывает свёрнутую пилюлю), уведёте — он снова прячется в линию. Уведомления по-прежнему появляются, а сколько остров остаётся после них, выбираете вы.
+- **Плавное движение** (Настройки → Внешний вид): мягкие пружины без размытия, вкладки сменяются плавно, анимация с частотой вашего экрана.
+- **Карточки уведомлений**: значок приложения, две-три строки, эмодзи, кнопки «Открыть» / «Копировать код», крестик и полоска оставшегося времени. Несколько сообщений из одного чата собираются в одну карточку, колесо листает их. «Открыть» возвращает приложение даже из трея.
+- **Только от этих приложений и тихие часы** для уведомлений, и сколько они держатся.
+- **Автобусы STCP (Порту)**: следите за остановкой — ближайший автобус на острове и уведомление за несколько минут до прибытия.
+- **Устройства Bluetooth**: уведомление при подключении (с зарядом) и при низком заряде.
+- **Отправить в Blip**: перетащите файлы на остров.
+- **Напоминания по-португальски**: «lembra-me às 18h de ligar à mãe», «daqui a 10 min».
+- Обновления приходят из собственных выпусков этого форка.
+
 ## 2.2.0 — 2026-11-26
 
 - **The island never goes past the screen's edge.** Pushed against a side (or low on the screen), it used to open partly off the screen. Now it opens inward and goes back to its place when it folds; the place you chose never moves. Dragged, it gives way softly at the edge instead of sliding off.

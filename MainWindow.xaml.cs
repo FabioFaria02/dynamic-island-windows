@@ -95,14 +95,14 @@ public partial class MainWindow : Window
         _blink.Tick += (_, _) => Blink();
         // hover: not while typing (the cursor just happens to sit there), and on the tab that fits the moment
         _expandDelay.Tick += (_, _) => { _expandDelay.Stop(); if (_mode == Mode.Compact && !_dragging && !Typing) OpenSmart(); };
-        _collapseDelay.Tick += (_, _) => { _collapseDelay.Stop(); TryCollapse(); };
+        _collapseDelay.Tick += (_, _) => { _collapseDelay.Stop(); if (!CursorKeepsOpen()) TryCollapse(); };
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); if (_mode == Mode.Toast && !Island.IsMouseOver) SetMode(Mode.Compact); };
         _watch.Tick += (_, _) => Measure("fullscreen watch", WatchFullscreen);
 
         SourceInitialized += (_, _) => OnSourceInitialized();
         Deactivated += (_, _) =>
         {
-            if (_mode == Mode.Expanded && !Island.IsMouseOver) _collapseDelay.Start();
+            if (_mode == Mode.Expanded && !CursorKeepsOpen()) _collapseDelay.Start();
             if (_mode == Mode.Command) CloseCommandBar();
         };
         Loaded += async (_, _) => await OnLoadedAsync(args);
@@ -3939,7 +3939,7 @@ public partial class MainWindow : Window
         if (!_dragging) Unsquish(0);
         // line mode: the user asked for it to close as soon as the cursor leaves
         _collapseDelay.Interval = TimeSpan.FromMilliseconds(_settings.LineMode ? 110 : 300);
-        if (_mode is Mode.Expanded && !CursorOnIsland()) _collapseDelay.Start();
+        if (_mode is Mode.Expanded && !CursorKeepsOpen()) _collapseDelay.Start();
         if (_mode is Mode.Compact) ScheduleTuck();
         if (_mode is Mode.Drop && _dropped.Length > 0) _collapseDelay.Start();
         if (_mode == Mode.Toast)
@@ -4112,6 +4112,7 @@ public partial class MainWindow : Window
     private void Island_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
         if (_mode == Mode.Expanded) { WheelTabs(e); return; }
+        if (WheelToastGroup(e)) return;
         if (_mode != Mode.Compact) return;
         SwitchLive(e.Delta < 0 ? 1 : -1);
         e.Handled = true;
@@ -4617,6 +4618,7 @@ public partial class MainWindow : Window
         ToastText.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         if (badge != null) ToastBadge.Background = badge; else ToastBadge.SetResourceReference(Border.BackgroundProperty, "ChipBg");
         FillToastCard(app, badge, actions);
+        GroupToast(app, title, text ?? "");
         _toastAction = onClick;
         Character.Cheer();
         MenuBuddy.Cheer();

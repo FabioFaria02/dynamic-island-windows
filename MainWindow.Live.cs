@@ -71,6 +71,7 @@ public partial class MainWindow
         PomodoroFocusSwitch.IsChecked = _settings.PomodoroFocus;
         _ = _calendar.RefreshAsync(force: true);
         _ = InitNotificationsAsync();
+        InitMore();
     }
 
     private async Task InitNotificationsAsync()
@@ -131,6 +132,7 @@ public partial class MainWindow
                 var mins = (int)Math.Ceiling((ev.Start - DateTime.Now).TotalMinutes);
                 lives.Add(("event", "\uE787", mins <= 0 ? L.F("Сейчас: {0}", Shorten(ev.Title, 26)) : L.F("{0} · через {1} мин", Shorten(ev.Title, 22), mins), -1, ringBrush));
             }
+            if (BusLive() is { } bus) lives.Add(bus);
             if (_lastMedia?.IsPlaying == true)
             {
                 string? karaoke = _settings.Karaoke && !NoKaraokeHere && _currentLyrics?.Synced == true && LyricCur.Text is { Length: > 0 } line && line != "♪" ? line : null;   // the whole line: the island grows to fit it
@@ -332,7 +334,7 @@ public partial class MainWindow
         foreach (var m in messages)
         {
             _unread++;
-            if (FocusMode.IsOn) continue; // quiet, only the counter grows
+            if (FocusMode.IsOn || Silenced(m.App)) continue; // quiet (focus, quiet hours, not a chosen app): only the counter grows
             Brush? badge = m.Logo != null ? new ImageBrush(m.Logo) { Stretch = Stretch.UniformToFill } : null;
             var msg = m;
             // the smart island holds messages while you type and shows them at the first pause
