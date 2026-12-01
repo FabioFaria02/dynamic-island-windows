@@ -1238,5 +1238,7 @@
  "Индикатор острова остаётся. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "The island's own indicator stays. Windows itself shows no Caps Lock pop-up: if one appears, it comes from the laptop maker's app — switch it off there.",
  "В Windows 11 системный индикатор громкости нельзя скрыть из другой программы. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "On Windows 11 the system volume pop-up can't be hidden by another app. Windows itself shows no Caps Lock pop-up: if one appears, it comes from the laptop maker's app — switch it off there.",
  "Скрывать системный индикатор громкости Windows": "Hide Windows' own volume pop-up",
- "Прогресс задач Claude Code рядом с островом": "Claude Code's task progress beside the island"
+ "Прогресс задач Claude Code рядом с островом": "Claude Code's task progress beside the island",
+ "Встряхнуть мышь — остров уступает": "Shake the mouse: the island steps aside",
+ "Поводите мышью влево-вправо у острова: на несколько секунд он станет прозрачным и пропустит клики к вкладкам и окнам под ним.": "Move the mouse left and right near the island: for a few seconds it turns see-through and lets clicks through to the tabs and windows under it."
 }

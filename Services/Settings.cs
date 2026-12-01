@@ -277,6 +277,9 @@ public sealed class Settings
     public bool ExpandOnHover { get; set; } = true;
     /// <summary>A cursor flying onto the island over another window (a game, a hand on its way to the tabs) goes through it.</summary>
     public bool YieldToCursor { get; set; } = true;
+    /// <summary>A shake of the mouse near the island makes it step aside for <see cref="ShakeSeconds"/>.</summary>
+    public bool ShakeToHide { get; set; } = true;
+    public int ShakeSeconds { get; set; } = 4;
     /// <summary>The island remembers where it was moved for each program in front, and floats there.</summary>
     public bool PlacePerApp { get; set; }
     /// <summary>Process name (lower case) → [centre x, top] in DIPs.</summary>

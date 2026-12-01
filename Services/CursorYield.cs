@@ -12,9 +12,11 @@ namespace DynamicIsland.Services;
 public sealed class CursorYield
 {
     /// <summary>Entering faster than this (px/s, over the last ~60 ms) is passing by.</summary>
-    public const double FastPxPerSec = 1200;
+    // an ordinary move to a browser's tabs is 700–1200 px/s: 1200 missed most of them
+    public const double FastPxPerSec = 700;
     /// <summary>Resting this long (moving less than <see cref="StillPx"/>) brings the island back.</summary>
-    public const int DwellMs = 350;
+    // stopping on a tab to click it took about 0.35 s too: the island came back under the click
+    public const int DwellMs = 900;
     public const double StillPx = 5;
 
     private readonly List<(long Ms, Point P)> _trail = [];

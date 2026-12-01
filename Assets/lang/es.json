@@ -1238,5 +1238,7 @@
  "Индикатор острова остаётся. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "El indicador de la isla se queda. Windows no muestra Bloq Mayús por sí mismo: si aparece, es la app del fabricante del portátil; desactívalo allí.",
  "В Windows 11 системный индикатор громкости нельзя скрыть из другой программы. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "En Windows 11 el indicador de volumen del sistema no se puede ocultar desde otra app. Windows no muestra Bloq Mayús por sí mismo: si aparece, es la app del fabricante del portátil; desactívalo allí.",
  "Скрывать системный индикатор громкости Windows": "Ocultar el indicador de volumen de Windows",
- "Прогресс задач Claude Code рядом с островом": "Progreso de tareas de Claude Code junto a la isla"
+ "Прогресс задач Claude Code рядом с островом": "Progreso de tareas de Claude Code junto a la isla",
+ "Встряхнуть мышь — остров уступает": "Agita el ratón: la isla se aparta",
+ "Поводите мышью влево-вправо у острова: на несколько секунд он станет прозрачным и пропустит клики к вкладкам и окнам под ним.": "Mueve el ratón a izquierda y derecha cerca de la isla: durante unos segundos se vuelve transparente y deja pasar los clics a las pestañas y ventanas de debajo."
 }

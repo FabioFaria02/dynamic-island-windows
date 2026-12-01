@@ -1352,6 +1352,9 @@
                       </Border>
                     </DockPanel>
                     <CheckBox x:Name="YieldSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уступать курсору"/>
+                    <CheckBox x:Name="ShakeSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Встряхнуть мышь — остров уступает"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
+                               Text="Поводите мышью влево-вправо у острова: на несколько секунд он станет прозрачным и пропустит клики к вкладкам и окнам под ним."/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
                                Text="Курсор пролетает по острову (в игре, по пути к вкладкам) — остров становится прозрачным и пропускает клики к окну под ним. Задержите на нём курсор или упритесь в верхний край — и он вернётся. В играх на весь экран не мешает совсем."/>
                     <CheckBox x:Name="PlacePerAppSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Своё место для каждой программы"/>

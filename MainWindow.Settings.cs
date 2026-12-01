@@ -236,6 +236,7 @@ public partial class MainWindow
         foreach (RadioButton chip in NotifyTimeChips.Children)
             chip.IsChecked = (string)chip.Tag == NearestNotifyTime().ToString();
         YieldSwitch.IsChecked = _settings.YieldToCursor;
+        ShakeSwitch.IsChecked = _settings.ShakeToHide;
         PlacePerAppSwitch.IsChecked = _settings.PlacePerApp;
         FullscreenSwitch.IsChecked = _settings.HideInFullscreen;
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
@@ -326,6 +327,7 @@ public partial class MainWindow
             ApplyLineMode();
         }
         _settings.YieldToCursor = YieldSwitch.IsChecked == true;
+        _settings.ShakeToHide = ShakeSwitch.IsChecked == true;
         if (_settings.PlacePerApp != (PlacePerAppSwitch.IsChecked == true))
         {
             _settings.PlacePerApp = PlacePerAppSwitch.IsChecked == true;

@@ -27,9 +27,54 @@ public partial class MainWindow
     private uint _frontPid;
     private string? _frontPidName;
 
+    private readonly ShakeDetector _shake = new();
+    private bool _shaken;
+    private long _shakenUntil;
+
+    /// <summary>
+    /// A shake of the mouse near the island: it steps aside — nearly invisible, clicks go through to what is under it —
+    /// for a few seconds, and stays aside while the cursor is still over it.
+    /// </summary>
+    private bool ShakeAside(Native.POINT cursor)
+    {
+        long ms = _yieldClock.ElapsedMilliseconds;
+        var p = new Point(cursor.X, cursor.Y);
+        bool shook = _shake.Step(ms, p);
+        if (!_settings.ShakeToHide || _hidden || _fullscreenHidden || !Island.IsVisible || _mode is not (Mode.Compact or Mode.Toast) || _dragging)
+        {
+            if (_shaken) { _shaken = false; StopYield(reopen: false); }
+            return false;
+        }
+        Rect near;
+        try
+        {
+            near = new Rect(Island.PointToScreen(new Point(0, 0)), Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight)));
+        }
+        catch (InvalidOperationException) { return _shaken; }
+        bool over = near.Contains(p);
+        near.Inflate(160, 120);
+        if (shook && near.Contains(p))
+        {
+            _shakenUntil = ms + Math.Clamp(_settings.ShakeSeconds, 1, 30) * 1000;
+            if (!_shaken)
+            {
+                _shaken = true;
+                if (_yield.Reset()) { /* already aside: keep it so */ }
+                StartYield();
+            }
+            return true;
+        }
+        if (!_shaken) return false;
+        if (ms < _shakenUntil || over) return true;   // the time is up once the cursor has left it
+        _shaken = false;
+        StopYield(reopen: false);
+        return false;
+    }
+
     /// <summary>~30 times a second, from the gaze loop.</summary>
     private void UpdateYield(Native.POINT cursor)
     {
+        if (ShakeAside(cursor)) return;
         if (!_settings.YieldToCursor || _mode != Mode.Compact || _dragging || _hidden || _fullscreenHidden || !Island.IsVisible)
         {
             if (_yield.Reset()) StopYield(reopen: false);

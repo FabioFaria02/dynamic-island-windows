@@ -1238,5 +1238,7 @@
  "Индикатор острова остаётся. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "Die Anzeige der Insel bleibt. Windows selbst zeigt keine Feststelltaste an: Erscheint eine, kommt sie von der App des Laptop-Herstellers – dort ausschalten.",
  "В Windows 11 системный индикатор громкости нельзя скрыть из другой программы. Caps Lock сама Windows не показывает: если он появляется, это программа производителя ноутбука — его выключают там.": "Unter Windows 11 lässt sich die Lautstärkeanzeige des Systems nicht von einer anderen App ausblenden. Windows selbst zeigt keine Feststelltaste an: Erscheint eine, kommt sie von der App des Laptop-Herstellers – dort ausschalten.",
  "Скрывать системный индикатор громкости Windows": "Lautstärkeanzeige von Windows ausblenden",
- "Прогресс задач Claude Code рядом с островом": "Aufgabenfortschritt von Claude Code neben der Insel"
+ "Прогресс задач Claude Code рядом с островом": "Aufgabenfortschritt von Claude Code neben der Insel",
+ "Встряхнуть мышь — остров уступает": "Maus schütteln: Die Insel weicht aus",
+ "Поводите мышью влево-вправо у острова: на несколько секунд он станет прозрачным и пропустит клики к вкладкам и окнам под ним.": "Bewege die Maus nahe der Insel nach links und rechts: Für ein paar Sekunden wird sie durchsichtig und lässt Klicks zu den Tabs und Fenstern darunter durch."
 }
