@@ -162,6 +162,8 @@ public sealed class Settings
     /// <summary>The same for the "Полупрозрачная" and "Матовая" themes.</summary>
     public int ClearTint { get; set; } = 70;
     public int MatteTint { get; set; } = 50;
+    /// <summary>The same for "Сияющее стекло" (aurora glass).</summary>
+    public int AuroraTint { get; set; } = 40;
     /// <summary>Lower half of the island fades to see-through.</summary>
     public bool BottomFade { get; set; } = true;
     /// <summary>Shimmering colour along the lower edge when idle: none, aurora, sunset, ocean, neon, mono.</summary>

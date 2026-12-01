@@ -4668,6 +4668,17 @@ public partial class MainWindow : Window
         IslandShadow.Opacity = _settings.DarkTheme && !liquid ? 0.38 : 0.18;
         IslandShadow.BlurRadius = liquid ? 24 : 34;
         IslandShadow.ShadowDepth = liquid ? 8 : 6;
+        IslandShadow.Color = Colors.Black;
+        IslandShape.StrokeThickness = 1;
+        if (AuroraTheme)
+        {
+            // a glow of the accent under the glass instead of a black shadow, and a slightly firmer rim
+            IslandShadow.Color = AccentColor;
+            IslandShadow.Opacity = _settings.DarkTheme ? 0.42 : 0.3;
+            IslandShadow.BlurRadius = 30;
+            IslandShadow.ShadowDepth = 3;
+            IslandShape.StrokeThickness = 1.2;
+        }
     }
 
     private void ToggleTheme_Click(object sender, RoutedEventArgs e) => ToggleTheme();

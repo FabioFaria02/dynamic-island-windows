@@ -14,6 +14,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Reminders in Portuguese**: "lembra-me às 18h de ligar à mãe", "daqui a 10 min".
 - Updates come from this fork's own releases.
 - **STCP everywhere**: its own tab in Settings, a desktop widget and a card on the island's Home tab.
+- **Aurora glass** themes (blue, rose, light): frosted glass tinted from the accent to a deeper hue, a soft light on top, a bright rim and a coloured glow.
 - **Search in Settings**: type a word, the sections with it stay and the setting lights up.
 - Line mode: how long the island stays after the cursor leaves (0–3 s). Reminders also take "lembrete …" and say how to write the time when it is missing.
 
@@ -27,6 +28,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Напоминания по-португальски**: «lembra-me às 18h de ligar à mãe», «daqui a 10 min».
 - Обновления приходят из собственных выпусков этого форка.
 - **STCP везде**: своя вкладка в настройках, виджет на рабочем столе и карточка на вкладке «Главная» острова.
+- Темы **«Сияющее стекло»** (синяя, роза, светлая): матовое стекло с переливом от акцента к более глубокому оттенку, мягкий свет сверху, яркий ободок и цветное свечение.
 - **Поиск в настройках**: введите слово — останутся разделы с ним, а сама настройка подсветится.
 - Режим линии: сколько остров держится после ухода курсора (0–3 с). Напоминания понимают и «lembrete …» и подсказывают, как написать время, если его нет.
 

@@ -20,15 +20,27 @@ public partial class MainWindow
     /// <summary>"Полупрозрачная": no picture and no blur, the island itself is see-through (costs nothing, so with light graphics too).</summary>
     private bool ClearGlass => _settings.Scene == "clear" && IslandGlass;
     /// <summary>"Матовая": the strongly blurred picture under an even tint, no lens at the rim.</summary>
-    private bool MatteGlass => _settings.Scene == "matte" && IslandGlass && !Lite;
+    private bool MatteGlass => _settings.Scene is "matte" or "aurora" && IslandGlass && !Lite;
+    /// <summary>
+    /// "Сияющее стекло" (aurora glass): the matte frost, under a tint that drifts diagonally from the accent colour to a
+    /// deeper hue, a soft light across its upper half, a rim that is bright on top and takes the accent on the sides,
+    /// and a glow of the accent instead of a black shadow.
+    /// </summary>
+    private bool AuroraTheme => _settings.Scene == "aurora";
     /// <summary>A theme whose island is one pane of glass, with panes inside and its own density slider.</summary>
     private bool GlassScene => IsGlassScene(_settings.Scene);
-    private static bool IsGlassScene(string? scene) => scene is "liquid" or "clear" or "matte";
+    private static bool IsGlassScene(string? scene) => scene is "liquid" or "clear" or "matte" or "aurora";
 
     private int SceneTint
     {
-        get => _settings.Scene switch { "clear" => _settings.ClearTint, "matte" => _settings.MatteTint, _ => _settings.LiquidTint };
-        set { if (_settings.Scene == "clear") _settings.ClearTint = value; else if (_settings.Scene == "matte") _settings.MatteTint = value; else _settings.LiquidTint = value; }
+        get => _settings.Scene switch { "clear" => _settings.ClearTint, "matte" => _settings.MatteTint, "aurora" => _settings.AuroraTint, _ => _settings.LiquidTint };
+        set
+        {
+            if (_settings.Scene == "clear") _settings.ClearTint = value;
+            else if (_settings.Scene == "matte") _settings.MatteTint = value;
+            else if (_settings.Scene == "aurora") _settings.AuroraTint = value;
+            else _settings.LiquidTint = value;
+        }
     }
 
     /// <summary>The see-through island's density: 0.15…0.95. There is no picture to measure, so it doesn't follow the backdrop.</summary>
@@ -91,7 +103,7 @@ public partial class MainWindow
     private double LiquidAlpha()
     {
         double s = Math.Clamp(SceneTint, 0, 100) / 100.0;
-        double mid = MatteGlass ? 0.5 : _settings.DarkTheme ? 0.32 : 0.14, clear = _settings.DarkTheme ? 0.10 : 0.04;
+        double mid = AuroraTheme ? (_settings.DarkTheme ? 0.42 : 0.26) : MatteGlass ? 0.5 : _settings.DarkTheme ? 0.32 : 0.14, clear = _settings.DarkTheme ? 0.10 : 0.04;
         double own = s <= 0.5 ? clear + (mid - clear) * s * 2 : mid + (0.92 - mid) * (s - 0.5) * 2;
         _liquidNeed = LiquidNeed();
         return Math.Max(own, _liquidNeed);
@@ -127,6 +139,56 @@ public partial class MainWindow
         r["CardBg"] = dark ? Pane(0.26, 20) : Pane(0.40);
         r["Fg2"] = Pane(1, (byte)(dark ? 0xEE : 0x36));
         r["Fg3"] = Pane(1, (byte)(dark ? 0xDC : 0x44));
+        if (AuroraTheme) ApplyAuroraBrushes(r, dark);
+    }
+
+    private Color AccentColor => (TryFindResource("Accent") as SolidColorBrush)?.Color ?? Color.FromRgb(0x8A, 0xB4, 0xFF);
+
+    /// <summary>A second hue for the aurora: the accent turned about a third of the way round the colour wheel.</summary>
+    private static Color AuroraSecond(Color a)
+    {
+        var d = System.Drawing.Color.FromArgb(a.R, a.G, a.B);
+        double h = (d.GetHue() + 110) % 360, s = Math.Max(0.55, d.GetSaturation()), l = Math.Clamp(d.GetBrightness(), 0.45, 0.62);
+        double c = (1 - Math.Abs(2 * l - 1)) * s, x = c * (1 - Math.Abs(h / 60 % 2 - 1)), m = l - c / 2;
+        var (r, g, b) = (int)(h / 60) switch { 0 => (c, x, 0d), 1 => (x, c, 0d), 2 => (0d, c, x), 3 => (0d, x, c), 4 => (x, 0d, c), _ => (c, 0d, x) };
+        return Color.FromRgb((byte)((r + m) * 255), (byte)((g + m) * 255), (byte)((b + m) * 255));
+    }
+
+    /// <summary>The aurora's rim (bright on top, the accent along the sides) and the soft light on its upper half.</summary>
+    private void ApplyAuroraBrushes(ResourceDictionary r, bool dark)
+    {
+        var accent = AccentColor;
+        var rim = new LinearGradientBrush { StartPoint = new Point(0.5, 0), EndPoint = new Point(0.5, 1) };
+        rim.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(dark ? 0xA0 : 0xE0), 255, 255, 255), 0));
+        rim.GradientStops.Add(new GradientStop(Color.FromArgb(0x66, accent.R, accent.G, accent.B), 0.45));
+        rim.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(dark ? 0x22 : 0x30), 255, 255, 255), 1));
+        rim.Freeze();
+        r["GlassRim"] = rim;
+        var shine = new LinearGradientBrush { StartPoint = new Point(0.5, 0), EndPoint = new Point(0.5, 1) };
+        shine.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(dark ? 0x2A : 0x40), 255, 255, 255), 0));
+        shine.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(dark ? 0x0C : 0x14), 255, 255, 255), 0.32));
+        shine.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.6));
+        shine.Freeze();
+        r["GlassShine"] = shine;
+    }
+
+    /// <summary>
+    /// The aurora's tint: from the accent (top left) through the island's own colour to a second, deeper hue (bottom
+    /// right), every stop as dense as the glass's density asks.
+    /// </summary>
+    private LinearGradientBrush AuroraFill(Color island, double body)
+    {
+        var accent = AccentColor;
+        var second = AuroraSecond(accent);
+        Color At(Color c, double a) => Color.FromArgb((byte)Math.Round(Math.Clamp(a, 0, 1) * 255), c.R, c.G, c.B);
+        Color Mix(Color a, Color b, double t) => Color.FromRgb((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
+        double k = _settings.DarkTheme ? 1 : 0.7;   // light glass: the colours a little softer
+        var fill = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        fill.GradientStops.Add(new GradientStop(At(Mix(island, accent, 0.34 * k), body * 0.94), 0));
+        fill.GradientStops.Add(new GradientStop(At(Mix(island, accent, 0.12 * k), body), 0.38));
+        fill.GradientStops.Add(new GradientStop(At(island, body), 0.66));
+        fill.GradientStops.Add(new GradientStop(At(Mix(island, second, 0.28 * k), Math.Min(1, body * 1.06)), 1));
+        return fill;
     }
 
     /// <summary>

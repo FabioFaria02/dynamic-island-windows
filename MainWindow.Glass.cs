@@ -115,6 +115,18 @@ public partial class MainWindow
             body = bottom = 1 / 255.0;
         }
 
+        if (AuroraTheme && !photo)
+        {
+            // aurora glass: its own colours, over the frost or (light graphics, a game) solid
+            var aurora = AuroraFill(c.A == 255 && !overPicture ? LiquidTintColor(c) : c, overPicture ? body : 1);
+            if (fade && !Services.Motion.Reduced && IslandShape.Fill is LinearGradientBrush prev && prev.GradientStops.Count == 4)
+                for (int i = 0; i < 4; i++)
+                    aurora.GradientStops[i].BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(prev.GradientStops[i].Color, aurora.GradientStops[i].Color, TimeSpan.FromMilliseconds(160)));
+            else aurora.Freeze();
+            IslandShape.Fill = aurora;
+            return;
+        }
+
         Color A(double a) => Color.FromArgb((byte)Math.Round(Math.Clamp(a, 0, 1) * 255), c.R, c.G, c.B);
         // from the edge it is attached to outward (folded on a side, the pill lies along that edge)
         var (fillFrom, fillTo) = _edge switch
