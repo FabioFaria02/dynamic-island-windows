@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -224,7 +224,7 @@ public partial class MainWindow
         }
 
         // "напомни позвонить маме в 19:00", "remind … через 20 мин"
-        var rm = Regex.Match(q, @"^(?:напомни(?:ть)?|нагадай|remind(?: me)?|recuérdame|erinnere(?: mich)?|lembre(?:-me)?|提醒)\s+(.+)$", RegexOptions.IgnoreCase);
+        var rm = Regex.Match(q, @"^(?:напомни(?:ть)?|нагадай|remind(?: me)?|recuérdame|erinnere(?: mich)?|lembre(?:-me)?|lembra(?:-me)?|relembra(?:-me)?|lembrete|lembrar|avisa(?:-me)?|reminder|提醒)\s*[:,]?\s+(.+)$", RegexOptions.IgnoreCase);
         if (rm.Success)
         {
             var rest = rm.Groups[1].Value;
@@ -232,6 +232,9 @@ public partial class MainWindow
             if (when != null)
             {
                 var title = Regex.Replace(rest, @"(послезавтра|завтра|сегодня|через\s+\d+\s*\S+|\bв\s+\d{1,2}([:.]\d{2})?|\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}(\.\d{2,4})?)", "", RegexOptions.IgnoreCase).Trim(' ', ',', '.');
+                // Portuguese: "lembra-me às 18h de ligar à mãe", "lembra-me daqui a 10 min de tirar o bolo"
+                title = Regex.Replace(title, @"(depois de amanhã|amanhã|hoje|daqui a\s+\d+\s*\S+|\bem\s+\d+\s*(min\S*|h\S*)|\b(às|as|ao|à)\s+\d{1,2}(h\d{0,2})?|\b\d{1,2}h\d{0,2}\b)", "", RegexOptions.IgnoreCase);
+                title = Regex.Replace(Regex.Replace(title, @"\s{2,}", " "), @"^\s*(de|para|que)\s+", "", RegexOptions.IgnoreCase).Trim(' ', ',', '.');
                 if (title.Length == 0) title = L.T("Напоминание");
                 list.Add(new CommandItem(L.F("Напомнить: {0}", title), when.Value.ToString(L.T("dd.MM в HH:mm")), "", () =>
                 {
@@ -240,7 +243,16 @@ public partial class MainWindow
                     ShowToast("", L.T("Напомню ") + when.Value.ToString(L.T("dd.MM в HH:mm")), title);
                 }));
             }
+            else
+                // no time yet: say how to write one, instead of showing nothing
+                list.Add(new CommandItem(L.T("Напоминание: когда?"), L.T("«в 18:00», «через 10 мин», «завтра 9:00»"), "\uE787", () =>
+                    ShowToast("\uE787", L.T("Напоминание: когда?"), L.T("«в 18:00», «через 10 мин», «завтра 9:00»"))));
         }
+
+        // STCP: the bus beside the island on / off
+        if (Regex.IsMatch(lower, @"^(autocarros?|stcp|bus|автобус\w*)$"))
+            list.Add(new CommandItem(_settings.StcpPlace == "side" ? L.T("Скрыть автобус рядом с островом") : L.T("Автобус рядом с островом"),
+                L.T("действие"), "\uE806", ToggleBusSide));
 
         // island actions
         foreach (var c in IslandCommands)

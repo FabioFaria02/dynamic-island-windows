@@ -260,6 +260,7 @@ public partial class MainWindow
     private void ShowClaudePlan(ClaudePlan.Snapshot plan)
     {
         _planFade.Stop();
+        TrackClaudePlan(plan);
         if (plan.Tasks.Count == 0) { ClaudePlanTile.Visibility = Visibility.Collapsed; RefitIsland(); return; }
         ClaudePlanList.Title = string.IsNullOrEmpty(plan.Project) ? "Claude Code" : "Claude Code · " + plan.Project;
         ClaudePlanList.Set(plan.Tasks.Select(t => new Views.TaskListView.Step(t.Id,

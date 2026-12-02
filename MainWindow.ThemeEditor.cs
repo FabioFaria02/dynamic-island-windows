@@ -52,7 +52,7 @@ public partial class MainWindow
 
             // the scene inside the island
             var scenes = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
-            foreach (var (id, name) in new[] { ("", L.T("Без сцены")), ("liquid", L.T("Жидкое стекло")), ("clear", L.T("Полупрозрачная")), ("matte", L.T("Матовая")), ("spring", L.T("Весна")), ("summer", L.T("Лето")), ("autumn", L.T("Осень")), ("winter", L.T("Зима")) })
+            foreach (var (id, name) in new[] { ("", L.T("Без сцены")), ("liquid", L.T("Жидкое стекло")), ("clear", L.T("Полупрозрачная")), ("matte", L.T("Матовая")), ("aurora", L.T("Сияющее стекло")), ("spring", L.T("Весна")), ("summer", L.T("Лето")), ("autumn", L.T("Осень")), ("winter", L.T("Зима")) })
             {
                 var chip = new RadioButton { Style = (Style)FindResource("Segment"), GroupName = "ThemeScene", Content = name, Tag = id, Margin = new Thickness(0, 0, 4, 4) };
                 chip.Checked += (_, _) => { if (!_themeEditorLoading) PreviewOwnTheme(); };

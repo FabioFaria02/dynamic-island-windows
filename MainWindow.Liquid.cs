@@ -86,7 +86,7 @@ public partial class MainWindow
     private void UpdateReach(Native.POINT cursor)
     {
         double bump = 0, vx = 0, vy = 0;
-        if (_settings.Reactive && !_gameFront && _mode == Mode.Compact && !_dragging && !_hidden && !_editMode && Island.IsVisible)
+        if (_settings.Reactive && !_gameFront && (_edge is Edge.Free or Edge.Top) && _mode == Mode.Compact && !_dragging && !_hidden && !_editMode && Island.IsVisible)
         {
             Point tl;
             try { tl = Island.PointToScreen(new Point(0, 0)); }
@@ -121,7 +121,7 @@ public partial class MainWindow
         }
         // the body goes part of the way; attached to the screen edge it stays put, and floating it never
         // climbs higher than the gap above it
-        double follow = _settings.Docked ? 0 : 0.42;
+        double follow = Attached ? 0 : 0.42;
         double bx = vx * follow, by = Math.Max(-Math.Max(0, IslandTopMargin - 2), vy * follow);
         bool changed = Math.Abs(_leadX.Target - vx) + Math.Abs(_leadY.Target - vy) > 0.3 || Math.Abs(_reach.Target - bump) > 0.05;
         _reach.Target = bump;
@@ -307,12 +307,7 @@ public partial class MainWindow
             }
             else { Left = _px.Value; Top = _py.Value; }
             if (FrostHost.IsVisible) { PlaceFrost(Island.ActualWidth, Island.ActualHeight); CaptureFrost(); }   // the glass's picture stays where it was taken
-            if (!_dragging && _px.IsSettled && _py.IsSettled)
-            {
-                _posActive = false;
-                ClampPosition();
-                SavePosition();
-            }
+            if (!_dragging && _px.IsSettled && _py.IsSettled) _posActive = false;
         }
 
         bool playing = _lastMedia?.IsPlaying == true && !_hidden && !_fullscreenHidden && !_gameFront && _settings.MusicWaves;
@@ -328,8 +323,7 @@ public partial class MainWindow
         _reach.Step(dt);
         _lean.Step(dt);
         _leadX.Step(dt); _leadY.Step(dt); _bodyX.Step(dt); _bodyY.Step(dt);
-        IslandShift.X = _bodyX.Value;
-        IslandShift.Y = _y.Value + _bodyY.Value;
+        ShiftIsland();
         bool shapeMoving = Liquid && (_ripple > 0 || playing || _audioLevel > 0);
         bool reactive = _settings.Reactive && !Lite && _mode == Mode.Compact &&
                         (playing || _audioLevel > 0 || !_reach.IsSettled || _reach.Value > 0.01 || !_lean.IsSettled || PullMoving || PullVisible);
@@ -340,7 +334,7 @@ public partial class MainWindow
 
     private double Radius(double h)
     {
-        double full = _settings.Docked ? Math.Min(h / 2, h <= 60 ? 15 : 28) : Math.Min(h / 2, 32);   // 32: Morph island's largest radius
+        double full = Attached ? Math.Min(h / 2, h <= 60 ? 15 : 28) : Math.Min(h / 2, 32);   // 32: Morph island's largest radius
         // the user's choice, from a pill down to nearly square corners
         return Math.Max(Math.Min(4, h / 2), full * Math.Clamp(_settings.Roundness, 0, 100) / 100.0);
     }
@@ -371,20 +365,22 @@ public partial class MainWindow
     {
         double w = Island.Width, h = Island.Height;
         if (double.IsNaN(w) || double.IsNaN(h) || w < 2 || h < 2) return;
-        double r = Radius(h);
+        // drawn as if attached to the top edge, then turned to its own edge (upright on a side)
+        double fw = Vertical ? h : w, fh = Vertical ? w : h;
+        double r = Radius(fh);
 
-        // reactive bulge of the lower edge: towards the cursor, or a gentle wandering swell with the music
-        double bump = 0, bumpX = w / 2;
+        // reactive bulge of the free edge: towards the cursor, or a gentle wandering swell with the music
+        double bump = 0, bumpX = fw / 2;
         if (_settings.Reactive && !Lite && _mode == Mode.Compact)
         {
-            if (PullVisible) bump = -1; // handled by FlowGeometry below
-            else if (_audioLevel > 0.02) { bump = _audioLevel * 5.5; bumpX = w / 2 + Math.Sin(_dripPhase * 0.6) * w * 0.22; }
+            if (PullVisible && (_edge is Edge.Free or Edge.Top)) bump = -1; // handled by FlowGeometry below
+            else if (_audioLevel > 0.02) { bump = _audioLevel * 5.5; bumpX = fw / 2 + Math.Sin(_dripPhase * 0.6) * fw * 0.22; }
         }
 
         // the lead point's own movement, on top of what the whole island already moved by
-        Geometry g = bump < 0 ? FlowGeometry(w, h, r, _settings.Docked, _pullPoint, new Vector(_leadX.Value - _bodyX.Value, _leadY.Value - _bodyY.Value))
-                   : liquid && !_settings.Docked ? LiquidGeometry(w, h, r)
-                   : PillGeometry(w, h, r, _settings.Docked, bumpX, bump);
+        Geometry g = bump < 0 ? FlowGeometry(w, h, r, TopNotch, _pullPoint, new Vector(_leadX.Value - _bodyX.Value, _leadY.Value - _bodyY.Value))
+                   : liquid && !Attached ? LiquidGeometry(w, h, r)
+                   : OnEdge(PillGeometry(fw, fh, r, Attached, bumpX, bump), w, h);
         g.Freeze();
         IslandShape.Data = g;
         IslandShine.Data = g;
@@ -553,6 +549,9 @@ public partial class MainWindow
 
     // ---------------------------------------------------------------- iOS-like transitions
 
+    /// <summary>The smooth (HyperIsland-like) motion style: see <see cref="Settings.MotionStyle"/>.</summary>
+    private bool Smooth => _settings.MotionStyle != "classic";
+
     /// <summary>Appear: spring scale-up from <paramref name="fromScale"/>, optional slide, un-blur, fade in.</summary>
     private void Reveal(FrameworkElement el, double fromScale = 0.94, double slideX = 0, int delayMs = 0)
     {
@@ -563,9 +562,10 @@ public partial class MainWindow
         el.RenderTransform = new TransformGroup { Children = { st, tt } };
 
         var begin = TimeSpan.FromMilliseconds(delayMs);
-        bool hop = _settings.Bouncy;
-        var spring = new SpringEase { DampingRatio = Liquid ? 0.68 : hop ? 0.7 : 0.86 };
-        var move = TimeSpan.FromMilliseconds((Liquid ? 520 : hop ? 500 : 420) * (_settings.FastAnimations ? 0.65 : 1));
+        bool hop = _settings.Bouncy && !Smooth;
+        // smooth: one long, soft deceleration (no spring, no hop) — the page glides in and simply stops
+        EasingFunctionBase spring = Smooth ? ContentEase : new SpringEase { DampingRatio = Liquid ? 0.68 : hop ? 0.7 : 0.86 };
+        var move = TimeSpan.FromMilliseconds((Smooth ? 460 : Liquid ? 520 : hop ? 500 : 420) * (_settings.FastAnimations ? 0.65 : 1));
         st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(fromScale, 1, move) { BeginTime = begin, EasingFunction = spring });
         st.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(fromScale, 1, move) { BeginTime = begin, EasingFunction = spring });
         if (slideX != 0)
@@ -578,6 +578,9 @@ public partial class MainWindow
             BeginTime = begin,
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         });
+
+        // smooth style: no blur (an animated blur over a whole page on a see-through window is what drops frames)
+        if (Smooth || Lite) { el.Effect = null; return; }
 
         // content comes into focus: soft first, sharp only at rest
         var blur = new BlurEffect { Radius = 18, RenderingBias = RenderingBias.Performance };
@@ -610,13 +613,13 @@ public partial class MainWindow
     {
         if (Services.Motion.Reduced) { el.BeginAnimation(OpacityProperty, null); el.Opacity = 0; done(); return; }
         var st = MorphScale(el);
-        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140)) { EasingFunction = CssEase };
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(Smooth ? 160 : 140)) { EasingFunction = CssEase };
         fade.Completed += (_, _) => done();
         el.BeginAnimation(OpacityProperty, fade);
-        var shrink = new DoubleAnimation(0.9, TimeSpan.FromMilliseconds(200)) { EasingFunction = CssEase };
+        var shrink = new DoubleAnimation(Smooth ? 0.96 : 0.9, TimeSpan.FromMilliseconds(Smooth ? 240 : 200)) { EasingFunction = CssEase };
         st.BeginAnimation(ScaleTransform.ScaleXProperty, shrink);
         st.BeginAnimation(ScaleTransform.ScaleYProperty, shrink);
-        if (Lite) { el.Effect = null; return; }
+        if (Lite || Smooth) { el.Effect = null; return; }
         var blur = new BlurEffect { Radius = 0, RenderingBias = RenderingBias.Performance };
         el.Effect = blur;
         blur.BeginAnimation(BlurEffect.RadiusProperty, new DoubleAnimation(0, 6, TimeSpan.FromMilliseconds(140)) { EasingFunction = CssEase });
@@ -631,12 +634,13 @@ public partial class MainWindow
         el.Visibility = Visibility.Visible;
         if (Services.Motion.Reduced) { el.BeginAnimation(OpacityProperty, null); el.Opacity = 1; el.Effect = null; return; }
         var st = MorphScale(el);
-        var begin = TimeSpan.FromMilliseconds(90);
-        el.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(350)) { BeginTime = begin, EasingFunction = CssEase });
-        var grow = new DoubleAnimation(0.9, 1, TimeSpan.FromMilliseconds(600)) { BeginTime = begin, EasingFunction = ContentEase };
+        // smooth: the new content waits a little longer for the shape to open, then glides in from closer to full size
+        var begin = TimeSpan.FromMilliseconds(Smooth ? 110 : 90);
+        el.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(Smooth ? 380 : 350)) { BeginTime = begin, EasingFunction = CssEase });
+        var grow = new DoubleAnimation(Smooth ? 0.95 : 0.9, 1, TimeSpan.FromMilliseconds(Smooth ? 650 : 600)) { BeginTime = begin, EasingFunction = ContentEase };
         st.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         st.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-        if (Lite) { el.Effect = null; return; }
+        if (Lite || Smooth) { el.Effect = null; return; }
         var blur = new BlurEffect { Radius = 6, RenderingBias = RenderingBias.Performance };
         el.Effect = blur;
         var unblur = new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(350)) { BeginTime = begin, EasingFunction = CssEase };
@@ -645,9 +649,10 @@ public partial class MainWindow
     }
 
     /// <summary>The view's scale, about its middle (Reveal's slide is kept in the same group for the tabs).</summary>
-    private static ScaleTransform MorphScale(FrameworkElement el)
+    private ScaleTransform MorphScale(FrameworkElement el)
     {
-        el.RenderTransformOrigin = new Point(0.5, 0.5);
+        // smooth: content grows from the top, where the island opens from, not from its middle
+        el.RenderTransformOrigin = new Point(0.5, _settings.MotionStyle != "classic" ? 0 : 0.5);
         if (el.RenderTransform is TransformGroup { Children.Count: > 0 } g && g.Children[0] is ScaleTransform st && !st.IsFrozen) return st;
         st = new ScaleTransform(1, 1);
         el.RenderTransform = new TransformGroup { Children = { st, new TranslateTransform() } };
@@ -667,6 +672,7 @@ public partial class MainWindow
             st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.97, dur));
             st.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.97, dur));
         }
+        if (Smooth || Lite) { el.Effect = null; return; }
         var blur = new BlurEffect { Radius = 0, RenderingBias = RenderingBias.Performance };
         el.Effect = blur;
         blur.BeginAnimation(BlurEffect.RadiusProperty, new DoubleAnimation(0, 14, dur));

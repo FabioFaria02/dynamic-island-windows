@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -11,6 +11,13 @@ public sealed class WidgetTodo
 {
     public string Text { get; set; } = "";
     public bool Done { get; set; }
+}
+
+/// <summary>An STCP stop to follow and, optionally, only some of its lines ("702, 701").</summary>
+public sealed class StcpStopPick
+{
+    public string Stop { get; set; } = "";
+    public string Lines { get; set; } = "";
 }
 
 public sealed class Reminder
@@ -162,6 +169,8 @@ public sealed class Settings
     /// <summary>The same for the "Полупрозрачная" and "Матовая" themes.</summary>
     public int ClearTint { get; set; } = 70;
     public int MatteTint { get; set; } = 50;
+    /// <summary>The same for "Сияющее стекло" (aurora glass).</summary>
+    public int AuroraTint { get; set; } = 40;
     /// <summary>Lower half of the island fades to see-through.</summary>
     public bool BottomFade { get; set; } = true;
     /// <summary>Shimmering colour along the lower edge when idle: none, aurora, sunset, ocean, neon, mono.</summary>
@@ -169,6 +178,48 @@ public sealed class Settings
     /// <summary>Panels land with a small springy hop.</summary>
     public bool Bouncy { get; set; } = true;
     public bool FastAnimations { get; set; }
+    /// <summary>
+    /// "smooth": HyperIsland-like motion — softer, slightly longer springs that settle without a wobble, and content
+    /// that cross-fades without blur (blur on a see-through window is what drops frames). "classic": the original feel.
+    /// </summary>
+    public string MotionStyle { get; set; } = "smooth";
+    /// <summary>Folded, the island tucks away into a thin line at the top edge; the cursor on the line opens it.</summary>
+    public bool LineMode { get; set; }
+    /// <summary>Line mode, the cursor on the line: "open" brings the island down already open; "show" brings down the
+    /// folded pill, and a click opens it.</summary>
+    public string LineHover { get; set; } = "open";
+    /// <summary>How long a notification (a message, a reminder, a timer…) stays on the island, in seconds.</summary>
+    public int NotificationSeconds { get; set; } = 6;
+    /// <summary>Line mode: after a notification, how long the folded island stays before going back into the line (0 = at once).</summary>
+    public int LineAfterNotificationSeconds { get; set; } = 3;
+    /// <summary>Notifications only from these programs (parts of their names, e.g. "WhatsApp"); empty = from all.</summary>
+    public List<string> NotifyOnlyApps { get; set; } = [];
+    /// <summary>Quiet hours: messages only add to the unread count, "22:00" to "08:00"; empty = never quiet.</summary>
+    public string QuietFrom { get; set; } = "";
+    public string QuietTo { get; set; } = "";
+    /// <summary>STCP (Porto buses): the stop to follow ("CF2"); empty = off.</summary>
+    public string StcpStop { get; set; } = "";
+    /// <summary>Only these lines at that stop ("702, 701"); empty = all.</summary>
+    public string StcpLines { get; set; } = "";
+    /// <summary>The next bus shows on the island when it is this many minutes away or less.</summary>
+    public int StcpShowMinutes { get; set; } = 20;
+    /// <summary>A notification when a bus is this many minutes away (0 = none).</summary>
+    public int StcpAlertMinutes { get; set; } = 5;
+    /// <summary>When to follow the stop, "07:30-09:30" (several with commas); empty = always.</summary>
+    public string StcpHours { get; set; } = "";
+    /// <summary>More stops to follow, each with its own lines (the first one is <see cref="StcpStop"/>).</summary>
+    public List<StcpStopPick> StcpMoreStops { get; set; } = [];
+    /// <summary>Where the next bus shows: "side" = a little island of its own beside the main one, "island" = in the
+    /// main pill (instead of the character), "off".</summary>
+    public string StcpPlace { get; set; } = "side";
+    /// <summary>When it shows: "hours" = only in <see cref="StcpHours"/>, "always".</summary>
+    public string StcpShowWhen { get; set; } = "hours";
+    /// <summary>Bluetooth devices: a notice when one connects (with its battery) and when its battery runs low.</summary>
+    public bool BluetoothBattery { get; set; } = true;
+    /// <summary>The next buses on the island's Home tab (when a stop is set).</summary>
+    public bool HomeBus { get; set; } = true;
+    /// <summary>Line mode: how long the island stays after the cursor leaves it, in seconds.</summary>
+    public int LineLeaveSeconds { get; set; } = 1;
     /// <summary>Header: "hover" = page dots that turn into icons under the cursor, "always" = icons.</summary>
     public string TabIcons { get; set; } = "hover";
     public int Version { get; set; }
@@ -226,10 +277,17 @@ public sealed class Settings
     public bool ExpandOnHover { get; set; } = true;
     /// <summary>A cursor flying onto the island over another window (a game, a hand on its way to the tabs) goes through it.</summary>
     public bool YieldToCursor { get; set; } = true;
+    /// <summary>A shake of the mouse near the island makes it step aside for <see cref="ShakeSeconds"/>.</summary>
+    public bool ShakeToHide { get; set; } = true;
+    public int ShakeSeconds { get; set; } = 4;
     /// <summary>The island remembers where it was moved for each program in front, and floats there.</summary>
     public bool PlacePerApp { get; set; }
     /// <summary>Process name (lower case) → [centre x, top] in DIPs.</summary>
     public Dictionary<string, double[]> AppPlaces { get; set; } = [];
+    /// <summary>Attached to a side ("left", "right") or to the taskbar ("taskbar"); "" floats or sits at the top edge (Docked).</summary>
+    public string Attach { get; set; } = "";
+    /// <summary>Attached: the island's centre when it was put there (DIP): which screen, and where along the edge.</summary>
+    public double[]? AttachAt { get; set; }
 
     // Home tab, "build it yourself"
     public bool HomeActions { get; set; } = true;
@@ -248,6 +306,12 @@ public sealed class Settings
     public string Language { get; set; } = "";
     /// <summary>Look for a newer release on GitHub now and then.</summary>
     public bool AutoUpdateCheck { get; set; } = true;
+    /// <summary>A newer release installs by itself at a quiet moment (no click on the notice needed).</summary>
+    public bool AutoInstallUpdates { get; set; } = true;
+    /// <summary>Claude Code's task list as a little island beside the main one ("3/7 · what it does now").</summary>
+    public bool ClaudeProgress { get; set; } = true;
+    /// <summary>Keep Windows' own volume / brightness pop-up hidden (Windows 10; Windows 11 doesn't allow it).</summary>
+    public bool HideWindowsOsd { get; set; }
     /// <summary>Apps pinned to the row at the bottom of Home.</summary>
     public List<string> DockApps { get; set; } = [];
     public bool HomeApps { get; set; } = true;

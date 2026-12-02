@@ -71,6 +71,7 @@ public partial class MainWindow
         PomodoroFocusSwitch.IsChecked = _settings.PomodoroFocus;
         _ = _calendar.RefreshAsync(force: true);
         _ = InitNotificationsAsync();
+        InitMore();
     }
 
     private async Task InitNotificationsAsync()
@@ -131,9 +132,10 @@ public partial class MainWindow
                 var mins = (int)Math.Ceiling((ev.Start - DateTime.Now).TotalMinutes);
                 lives.Add(("event", "\uE787", mins <= 0 ? L.F("Сейчас: {0}", Shorten(ev.Title, 26)) : L.F("{0} · через {1} мин", Shorten(ev.Title, 22), mins), -1, ringBrush));
             }
+            if (BusLive() is { } bus) lives.Add(bus);
             if (_lastMedia?.IsPlaying == true)
             {
-                string? karaoke = _settings.Karaoke && _currentLyrics?.Synced == true && LyricCur.Text is { Length: > 0 } line && line != "♪" ? line : null;   // the whole line: the island grows to fit it
+                string? karaoke = _settings.Karaoke && !NoKaraokeHere && _currentLyrics?.Synced == true && LyricCur.Text is { Length: > 0 } line && line != "♪" ? line : null;   // the whole line: the island grows to fit it
                 lives.Add(("music", null, karaoke, -1, ringBrush));   // the cover, the equaliser and the eyes
             }
         }
@@ -143,6 +145,9 @@ public partial class MainWindow
         if (pick.Id != null) { icon = pick.Icon; text = pick.Text; ring = pick.Ring; ringBrush = pick.Brush; }
         UpdateLiveDots(pick.Id);
         UpdateDiscordPill();
+        UpdateBusPill();
+        UpdateClaudePill();
+        if (_tickCount % 12 == 0) KeepWindowsOsd();
 
         LiveSlot.Visibility = icon != null ? Visibility.Visible : Visibility.Collapsed;
         if (icon != null)
@@ -180,11 +185,14 @@ public partial class MainWindow
 
         if (_mode == Mode.Compact && !_hidden)
         {
-            double w = CompactWidth;
+            var want = PillSize(CompactWidth);
+            double len = Vertical ? want.Height : want.Width, now = Vertical ? _h.Target : _w.Target;
             // the digits of the game pill change all the time: it grows for them, but doesn't shrink for every one
-            if (w > _w.Target + 3 || w < _w.Target - (pick.Id == "game" ? 24 : 3)) MorphTo(new Size(w, CompactHeight));
+            double thick = Vertical ? want.Width : want.Height, nowThick = Vertical ? _w.Target : _h.Target;
+            if (len > now + 3 || len < now - (pick.Id == "game" ? 24 : 3) || Math.Abs(thick - nowThick) > 1) MorphTo(want);
         }
 
+        FitUprightText();
         if (_mode == Mode.Expanded && TabTimer.IsChecked == true) UpdateTimerPage();
     }
 
@@ -206,7 +214,7 @@ public partial class MainWindow
     private void UpdateLiveDots(string? current)
     {
         LiveDots.Children.Clear();
-        LiveDots.Visibility = _liveIds.Count > 1 && _mode == Mode.Compact ? Visibility.Visible : Visibility.Collapsed;
+        LiveDots.Visibility = _liveIds.Count > 1 && _mode == Mode.Compact && !Vertical ? Visibility.Visible : Visibility.Collapsed;
         if (_liveIds.Count < 2) return;
         foreach (var id in _liveIds)
         {
@@ -329,27 +337,49 @@ public partial class MainWindow
         foreach (var m in messages)
         {
             _unread++;
-            if (FocusMode.IsOn) continue; // quiet, only the counter grows
+            if (FocusMode.IsOn || Silenced(m.App)) continue; // quiet (focus, quiet hours, not a chosen app): only the counter grows
             Brush? badge = m.Logo != null ? new ImageBrush(m.Logo) { Stretch = Stretch.UniformToFill } : null;
             var msg = m;
             // the smart island holds messages while you type and shows them at the first pause
             WhenNotTyping(() => ShowToast(msg.Logo != null ? "" : "", msg.Title, string.IsNullOrEmpty(msg.Body) ? msg.App : msg.Body,
-                () => FocusApp(msg.App), badge, ms: 5000, keep: true));
+                () => FocusApp(msg.App, msg.AppId), badge, ms: 6000, keep: true, app: msg.App, actions: MessageActions(msg)));
         }
     }
 
     private void ClearUnread() => _unread = 0;
 
-    private static void FocusApp(string app)
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
+
+    /// <summary>
+    /// Brings a program to the front: its window if it has one (restored when minimised), else, or when Windows refuses
+    /// to switch to it, the program is started by its AppUserModelID like a click on its own notification would —
+    /// that also brings WhatsApp, Telegram… back from the tray, where they have no window to switch to.
+    /// </summary>
+    private static void FocusApp(string app, string? appId = null)
     {
         var token = app.Split(' ')[0];
         var all = Process.GetProcesses();
+        bool shown = false;
         try
         {
             var p = all.FirstOrDefault(x => x.MainWindowHandle != IntPtr.Zero && x.ProcessName.Contains(token, StringComparison.OrdinalIgnoreCase));
-            if (p != null) Native.SetForegroundWindow(p.MainWindowHandle);
+            if (p != null)
+            {
+                var h = p.MainWindowHandle;
+                if (Native.IsIconic(h)) ShowWindow(h, 9);   // SW_RESTORE
+                Native.SetForegroundWindow(h);
+                shown = Native.GetForegroundWindow() == h;
+            }
         }
+        catch (Exception ex) { Log.Write("focus app: " + ex.Message); }
         finally { foreach (var p in all) p.Dispose(); }
+        if (shown || string.IsNullOrWhiteSpace(appId)) return;
+        try
+        {
+            // shell:AppsFolder\<AUMID> is what the Start menu runs: a running program is brought back, a closed one starts
+            using var _ = Process.Start(new ProcessStartInfo("explorer.exe", "shell:AppsFolder\\" + appId) { UseShellExecute = true });
+        }
+        catch (Exception ex) { Log.Write("open app " + appId + ": " + ex.Message); }
     }
 
     /// <summary>A program by its name is running (the process objects are freed at once).</summary>

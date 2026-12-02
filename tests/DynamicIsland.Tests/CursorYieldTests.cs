@@ -63,9 +63,9 @@ public class CursorYieldTests
     {
         var y = new CursorYield();
         var (_, ms) = Move(y, 0, new Point(950, 500), new Point(950, 20), 4);
-        var (r, ms2) = Move(y, ms, new Point(950, 20), new Point(950, 20), 6);   // 200 ms: not yet
+        var (r, ms2) = Move(y, ms, new Point(950, 20), new Point(950, 20), 20);  // 660 ms: not yet (time to aim a click on a tab)
         Assert.True(y.Yielding);
-        (r, _) = Move(y, ms2, new Point(950, 20), new Point(951, 21), 6);       // 400 ms, a pixel of jitter
+        (r, _) = Move(y, ms2, new Point(950, 20), new Point(951, 21), 12);      // 1 s, a pixel of jitter
         Assert.Equal(-1, r);
         Assert.False(y.Yielding);
     }
@@ -84,7 +84,7 @@ public class CursorYieldTests
     {
         var y = new CursorYield();
         var (_, ms) = Move(y, 0, new Point(950, 500), new Point(950, 20), 4);
-        var (r, ms2) = Move(y, ms, new Point(950, 20), new Point(950, 20), 12);   // back by resting
+        var (r, ms2) = Move(y, ms, new Point(950, 20), new Point(950, 20), 32);   // back by resting
         Assert.Equal(-1, r);
         // moving about on it quickly now: it stays (the user meant it)
         (r, ms2) = Move(y, ms2, new Point(950, 20), new Point(1080, 25), 2);
@@ -93,5 +93,45 @@ public class CursorYieldTests
         (_, ms2) = Move(y, ms2, new Point(1080, 25), new Point(1080, 400), 3);
         (r, _) = Move(y, ms2, new Point(1080, 400), new Point(1000, 10), 3);
         Assert.Equal(1, r);
+    }
+
+    [Fact]
+    public void An_ordinary_move_to_the_tabs_makes_it_step_aside()
+    {
+        var y = new CursorYield();
+        var (r, _) = Move(y, 0, new Point(950, 300), new Point(950, 20), 10);   // 280 px in 0.33 s: ~850 px/s
+        Assert.True(y.Yielding || r == 1);
+    }
+}
+
+public class ShakeDetectorTests
+{
+    [Fact]
+    public void A_quick_left_right_shake_is_noticed_once()
+    {
+        var s = new ShakeDetector();
+        long ms = 0;
+        bool seen = false;
+        int count = 0;
+        for (int i = 0; i < 16; i++)   // eight strokes of 60 px, 33 ms apart: two frames each way
+        {
+            double x = 500 + (i / 2 % 2 == 0 ? 0 : 60);
+            if (s.Step(ms, new Point(x, 300))) { seen = true; count++; }
+            ms += 33;
+        }
+        Assert.True(seen);
+        Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public void Ordinary_moves_are_not_a_shake()
+    {
+        var s = new ShakeDetector();
+        long ms = 0;
+        for (int i = 0; i < 60; i++)
+        {
+            Assert.False(s.Step(ms, new Point(100 + i * 10, 300 + (i % 2))));
+            ms += 33;
+        }
     }
 }

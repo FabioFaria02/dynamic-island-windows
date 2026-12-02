@@ -13,7 +13,8 @@ public partial class MainWindow
 {
     private Updater.UpdateInfo? _update;
     private bool _updating;
-    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(6) };
+    // this fork publishes a release for every build on GitHub: look often
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromMinutes(30) };
 
     internal static bool IsToolRun => Environment.GetCommandLineArgs()
         .Any(a => a is "--snapshot" or "--promo" or "--tiktok" or "--tiktok-screen" or "--review" or "--brand" or "--live-demo" or "--cover");
@@ -21,6 +22,7 @@ public partial class MainWindow
     private void InitUpdates()
     {
         AutoUpdateSwitch.IsChecked = _settings.AutoUpdateCheck;
+        AutoInstallSwitch.IsChecked = _settings.AutoInstallUpdates;
         if (AppPackage.IsPackaged) { UpdatesTile.Visibility = Visibility.Collapsed; return; }   // the Store updates it
         RefreshUpdateUi();
         if (IsToolRun) return;   // no network checks while filming or rendering
@@ -42,10 +44,14 @@ public partial class MainWindow
             var found = await Updater.CheckAsync();
             bool isNew = found != null && found.Tag != _update?.Tag;
             _update = found;
-            if (found != null && (manual || isNew))
+            if (found != null && isNew && !manual && _settings.AutoInstallUpdates && Updater.CanSelfUpdate && found.SetupUrl != null)
+                _ = InstallWhenQuietAsync();
+            else if (found != null && (manual || isNew))
                 ShowToast("", L.F("Доступна версия {0}", found.Version.ToString(3)),
                     Updater.CanSelfUpdate ? L.T("Нажмите, чтобы обновить") : L.T("Нажмите, чтобы скачать"),
-                    () => _ = StartUpdate(), (Brush)FindResource("AccentBlue"), ms: 9000, keep: true);
+                    () => OpenTab(TabSettings), (Brush)FindResource("AccentBlue"), ms: 9000, keep: true,
+                    // updating is a button, not a click anywhere on the notice (a click meant to close it installed it)
+                    actions: [(Updater.CanSelfUpdate ? L.T("Обновить") : L.T("Скачать"), () => _ = StartUpdate())]);
         }
         catch (Exception ex)
         {
@@ -99,6 +105,33 @@ public partial class MainWindow
     }
 
     private void UpdateNow_Click(object sender, RoutedEventArgs e) => _ = StartUpdate();
+
+    /// <summary>
+    /// Installs the new version by itself, at a moment the island isn't in use: folded, no typing, nothing full-screen,
+    /// no recording. A short notice first; the installer closes the island and starts the new one.
+    /// </summary>
+    private async Task InstallWhenQuietAsync()
+    {
+        for (int i = 0; i < 240 && _update != null && !_updating; i++)   // up to four hours of looking
+        {
+            bool quiet = _mode == Mode.Compact && !_fullscreenHidden && !_recording.IsRecording && !Typing && !_dragging;
+            if (quiet)
+            {
+                ShowToast("", L.F("Обновляю Atoll до {0}…", _update.Version.ToString(3)), L.T("Остров перезапустится через пару секунд"),
+                    badge: (Brush)FindResource("AccentBlue"), ms: 4000);
+                await Task.Delay(4000);
+                await StartUpdate();
+                return;
+            }
+            await Task.Delay(TimeSpan.FromMinutes(1));
+        }
+    }
+
+    private void AutoInstall_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.AutoInstallUpdates = AutoInstallSwitch.IsChecked == true;
+        _settings.Save();
+    }
 
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(manual: true);
 

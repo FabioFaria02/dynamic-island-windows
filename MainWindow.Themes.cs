@@ -19,6 +19,10 @@ public partial class MainWindow
 
     private static readonly ThemePreset[] BuiltInThemes =
     [
+        // aurora glass: frosted glass tinted from the accent to a deeper hue, a bright rim and a coloured glow
+        new("aurora", "Сияющее стекло", true, "#0B0B14", "#8AB4FF", "none", "aurora"),
+        new("aurora-rose", "Сияющее стекло · роза", true, "#0B0B14", "#FF8FB8", "none", "aurora"),
+        new("aurora-light", "Сияющее стекло · светлое", false, "#0B0B14", "#7C6CFF", "none", "aurora"),
         // liquid glass: clear frosted glass that bends what's behind it at the edges (like iOS)
         new("liquid", "Жидкое стекло", true, "#0B0B14", "#B9A4FF", "none", "liquid"),
         // what is behind shows through as it is / through strongly frosted glass
@@ -81,9 +85,20 @@ public partial class MainWindow
             grid.Clip = new RectangleGeometry(new Rect(0, 0, 92, 54), 12, 12);
             inside = grid;
         }
+        Brush cardBg = new SolidColorBrush(bg);
+        if (t.Scene == "aurora")
+        {
+            // the aurora's preview: its diagonal from the accent to the second hue
+            var second = AuroraSecond(accent);
+            var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            g.GradientStops.Add(new GradientStop(t.Dark ? Blend(Color.FromRgb(0x14, 0x14, 0x1C), accent, 0.45) : Blend(Colors.White, accent, 0.35), 0));
+            g.GradientStops.Add(new GradientStop(t.Dark ? Color.FromRgb(0x18, 0x18, 0x22) : Color.FromRgb(0xEE, 0xEE, 0xF4), 0.6));
+            g.GradientStops.Add(new GradientStop(t.Dark ? Blend(Color.FromRgb(0x14, 0x14, 0x1C), second, 0.4) : Blend(Colors.White, second, 0.3), 1));
+            cardBg = g;
+        }
         var card = new Border
         {
-            Width = 96, Height = 58, CornerRadius = new CornerRadius(14), Background = new SolidColorBrush(bg), Child = inside,
+            Width = 96, Height = 58, CornerRadius = new CornerRadius(14), Background = cardBg, Child = inside,
             BorderThickness = new Thickness(2), BorderBrush = current ? new SolidColorBrush(accent) : new SolidColorBrush(Color.FromArgb(0x30, 0x80, 0x80, 0x80)),
             Cursor = System.Windows.Input.Cursors.Hand, ToolTip = name,
         };

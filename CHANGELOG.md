@@ -2,6 +2,64 @@
 
 All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русская версия каждого пункта — ниже английской.
 
+## 2.2.1 — 2026-12-01
+
+- **Line mode.** Settings → Behaviour: at rest the island is a thin line at the top edge. Resting the cursor on it opens the island (or shows the folded pill, as you choose); leaving folds it into the line again. Notifications still drop down, and you choose how long the island stays afterwards.
+- **Smooth motion** (Settings → Appearance): softer springs, no blur while moving, pages that cross-fade, and animations at your screen's refresh rate.
+- **Notification cards**: the app's icon, two or three lines, emoji, Open / Copy code buttons, a close cross and a line running down the time. Several messages from one chat join one card; the wheel goes through them. "Open" now brings the app back even from the tray.
+- **Only from these apps and quiet hours** for notifications, and how long they stay.
+- **STCP buses (Porto)**: follow a stop; the next bus shows on the island and a notification comes a few minutes before it arrives.
+- **Bluetooth devices**: a notice when one connects (with its battery) and when its battery runs low.
+- **Send with Blip**: drop files on the island.
+- **Reminders in Portuguese**: "lembra-me às 18h de ligar à mãe", "daqui a 10 min".
+- Updates come from this fork's own releases.
+- **STCP everywhere**: its own tab in Settings, a desktop widget and a card on the island's Home tab.
+- **Aurora glass** themes (blue, rose, light): frosted glass tinted from the accent to a deeper hue, a soft light on top, a bright rim and a coloured glow.
+- **Buses as a second island** beside the main one (the character stays), several stops each with its own lines, small cards per bus on Home, and a quick switch in the island's menu, on the Home card and in Alt+Space ("autocarro").
+- **Updates by itself**: every build of this fork on GitHub is a release; the island checks every 30 minutes and installs it at a quiet moment.
+- **Side islands placed properly**: the bus (and the new Claude Code progress island) stand where the folded pill will rest, as tall and round as it, come once it has landed and glide when it changes; they step aside while the island is open.
+- **Shortcuts**: Ctrl+Alt+B the bus island on/off, Ctrl+Alt+L line mode on/off.
+- Windows' own volume pop-up can be hidden (Windows 10).
+- **Clicking what's behind the island**: it steps aside for ordinary moves to a browser's tabs too (700 px/s instead of 1200) and waits 0.9 s before coming back, so a click aimed at a tab lands there; and a **shake of the mouse** near it makes it see-through and click-through for a few seconds.
+- **Search in Settings**: type a word, the sections with it stay and the setting lights up.
+- Line mode: how long the island stays after the cursor leaves (0–3 s). Reminders also take "lembrete …" and say how to write the time when it is missing.
+
+- **Режим линии.** Настройки → Поведение: в покое остров — тонкая линия у верхнего края. Курсор на линии открывает остров (или показывает свёрнутую пилюлю), уведёте — он снова прячется в линию. Уведомления по-прежнему появляются, а сколько остров остаётся после них, выбираете вы.
+- **Плавное движение** (Настройки → Внешний вид): мягкие пружины без размытия, вкладки сменяются плавно, анимация с частотой вашего экрана.
+- **Карточки уведомлений**: значок приложения, две-три строки, эмодзи, кнопки «Открыть» / «Копировать код», крестик и полоска оставшегося времени. Несколько сообщений из одного чата собираются в одну карточку, колесо листает их. «Открыть» возвращает приложение даже из трея.
+- **Только от этих приложений и тихие часы** для уведомлений, и сколько они держатся.
+- **Автобусы STCP (Порту)**: следите за остановкой — ближайший автобус на острове и уведомление за несколько минут до прибытия.
+- **Устройства Bluetooth**: уведомление при подключении (с зарядом) и при низком заряде.
+- **Отправить в Blip**: перетащите файлы на остров.
+- **Напоминания по-португальски**: «lembra-me às 18h de ligar à mãe», «daqui a 10 min».
+- Обновления приходят из собственных выпусков этого форка.
+- **STCP везде**: своя вкладка в настройках, виджет на рабочем столе и карточка на вкладке «Главная» острова.
+- Темы **«Сияющее стекло»** (синяя, роза, светлая): матовое стекло с переливом от акцента к более глубокому оттенку, мягкий свет сверху, яркий ободок и цветное свечение.
+- **Автобус вторым островом** рядом с основным (персонаж остаётся), несколько остановок со своими линиями, маленькие карточки автобусов на «Главной» и быстрый переключатель в меню острова, на карточке и в Alt+Пробел («autocarro»).
+- **Обновляется сам**: каждая сборка этого форка на GitHub — выпуск; остров проверяет каждые 30 минут и ставит его, когда вы им не пользуетесь.
+- **Острова сбоку на своём месте**: автобус (и новый остров прогресса Claude Code) стоят там, где свёрнутая пилюля остановится, той же высоты и формы, появляются, когда она приземлилась, и плавно переезжают; пока остров открыт, их нет.
+- **Сочетания клавиш**: Ctrl+Alt+B — автобус рядом, Ctrl+Alt+L — режим линии.
+- Системный индикатор громкости Windows можно скрыть (Windows 10).
+- **Клик по тому, что за островом**: он уступает и обычному движению к вкладкам браузера (700 пикс/с вместо 1200) и возвращается через 0,9 с, так что клик по вкладке попадает в неё; а **встряхнув мышь** рядом, его можно сделать прозрачным для кликов на несколько секунд.
+- **Поиск в настройках**: введите слово — останутся разделы с ним, а сама настройка подсветится.
+- Режим линии: сколько остров держится после ухода курсора (0–3 с). Напоминания понимают и «lembrete …» и подсказывают, как написать время, если его нет.
+
+## 2.2.0 — 2026-11-26
+
+- **The island never goes past the screen's edge.** Pushed against a side (or low on the screen), it used to open partly off the screen. Now it opens inward and goes back to its place when it folds; the place you chose never moves. Dragged, it gives way softly at the edge instead of sliding off.
+- **On a side.** Settings → Appearance → "On a side", or the island's menu → Position → Left / Right: a narrow column along the edge, its content the right way up (the character, the cover, the time). It opens outward from the edge and stays on the screen; let go on the other half of the screen, it moves to that side.
+- **In the taskbar.** "On the taskbar" puts the pill right in the taskbar, at the height of its buttons, first in its free part (left of centred buttons). Opening, it rises above the bar so Start and the buttons stay free. It follows a taskbar that hides itself, works with a taskbar on top or on a side, stays above the bar after you click it, and fades away while Start, search or the notification centre is open over it.
+- **The wheel goes through the tabs** of the open island, one per notch; lists, sliders and text boxes keep their own scrolling.
+- **The island comes out of its own edge** when it shows, hides or moves to another screen: up out of the taskbar, right from the left side, left from the right one.
+- The island's menu: "Position" opens its choices (the menu could not show a submenu before).
+
+- **Островок больше не уходит за край экрана.** Прижатый к краю (или стоящий низко), он раскрывался наполовину за экраном. Теперь он раскрывается внутрь и, свернувшись, возвращается на своё место, а выбранное вами место не сдвигается. При перетаскивании он мягко упирается в край, а не уезжает за него.
+- **Сбоку.** Настройки → Внешний вид → «Сбоку» или меню островка → Положение → Слева / Справа: узкий столбик вдоль края, всё внутри стоит ровно (персонаж, обложка, время). Раскрывается наружу от края и не выходит за экран. Если отпустить его на другой половине экрана, он переходит на ту сторону.
+- **В панели задач.** «У панели задач» ставит пилюлю прямо в панель, на высоте её значков, сначала в свободную часть (слева от значков по центру). Раскрываясь, островок поднимается над панелью, «Пуск» и значки остаются свободными. Понимает панель, которая сама скрывается, и панель сверху или сбоку, не прячется за панель после клика по ней и исчезает, пока поверх открыты «Пуск», поиск или центр уведомлений.
+- **Колесо мыши листает вкладки** открытого островка, по одной за щелчок; списки, ползунки и поля ввода прокручиваются как раньше.
+- **Островок выезжает из своего края**, когда появляется, прячется или переходит на другой экран: вверх из панели задач, вправо с левого края, влево с правого.
+- Меню островка: «Положение» открывает свои варианты (раньше меню не умело показывать подменю).
+
 ## 2.1.1 — 2026-11-24
 
 - **Less load in full-screen games.** In 2.1.0 the glass kept taking pictures of the screen 4–5 times a second over a game, and the island kept redrawing with the music and re-raising itself; this could show up as small freezes. With a full-screen game in front the island now takes no pictures (it turns solid), stops its waves, equaliser and pull to the cursor, re-raises itself only when the game has really covered it, and the FPS pill changes once a second and doesn't resize for every digit. Measured on a test window: pictures 4.6 → 0 a second, island redraws 84 → 0 a second, music playing. Everything comes back when you leave the game. Games in an ordinary window are not recognised.

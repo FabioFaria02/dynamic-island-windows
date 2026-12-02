@@ -27,7 +27,7 @@ public partial class MainWindow
     {
         "music" => "SML", "weather" => "SML", "clock" => "SL", "calendar" => "SM", "month" => "ML", "worldclock" => "ML",
         "sun" => "SM", "photos" => "SML", "notes" => "SML", "todo" or "reminders" or "clipboard" or "launcher" or "top" => "ML",
-        "calc" => "L", "system" => "SML", "breathe" => "SML",
+        "calc" => "L", "system" => "SML", "breathe" => "SML", "stcp" => "SM",
         _ => "SM",
     };
 

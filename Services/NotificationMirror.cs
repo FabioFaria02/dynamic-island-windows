@@ -11,7 +11,8 @@ namespace DynamicIsland.Services;
 /// </summary>
 public sealed class NotificationMirror
 {
-    public sealed record Message(string App, string Title, string Body, BitmapImage? Logo);
+    /// <param name="AppId">The program's AppUserModelID: it starts or brings back the program even from the tray.</param>
+    public sealed record Message(string App, string Title, string Body, BitmapImage? Logo, string? AppId = null);
 
     private static readonly string[] Messengers =
         ["telegram", "discord", "viber", "whatsapp", "signal", "slack", "teams", "skype", "vk", "messenger", "element", "zoom"];
@@ -141,7 +142,9 @@ public sealed class NotificationMirror
                 }
                 catch { logo = null; }
 
-                result.Add(new Message(app, title, body, logo));
+                string? appId = null;
+                try { appId = n.AppInfo?.AppUserModelId; } catch { /* some programs give none */ }
+                result.Add(new Message(app, title, body, logo, appId));
             }
             catch (Exception e) { Problem("a notification: " + e.GetType().Name + ": " + e.Message); }
         }

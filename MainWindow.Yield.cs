@@ -27,9 +27,54 @@ public partial class MainWindow
     private uint _frontPid;
     private string? _frontPidName;
 
+    private readonly ShakeDetector _shake = new();
+    private bool _shaken;
+    private long _shakenUntil;
+
+    /// <summary>
+    /// A shake of the mouse near the island: it steps aside — nearly invisible, clicks go through to what is under it —
+    /// for a few seconds, and stays aside while the cursor is still over it.
+    /// </summary>
+    private bool ShakeAside(Native.POINT cursor)
+    {
+        long ms = _yieldClock.ElapsedMilliseconds;
+        var p = new Point(cursor.X, cursor.Y);
+        bool shook = _shake.Step(ms, p);
+        if (!_settings.ShakeToHide || _hidden || _fullscreenHidden || !Island.IsVisible || _mode is not (Mode.Compact or Mode.Toast) || _dragging)
+        {
+            if (_shaken) { _shaken = false; StopYield(reopen: false); }
+            return false;
+        }
+        Rect near;
+        try
+        {
+            near = new Rect(Island.PointToScreen(new Point(0, 0)), Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight)));
+        }
+        catch (InvalidOperationException) { return _shaken; }
+        bool over = near.Contains(p);
+        near.Inflate(160, 120);
+        if (shook && near.Contains(p))
+        {
+            _shakenUntil = ms + Math.Clamp(_settings.ShakeSeconds, 1, 30) * 1000;
+            if (!_shaken)
+            {
+                _shaken = true;
+                if (_yield.Reset()) { /* already aside: keep it so */ }
+                StartYield();
+            }
+            return true;
+        }
+        if (!_shaken) return false;
+        if (ms < _shakenUntil || over) return true;   // the time is up once the cursor has left it
+        _shaken = false;
+        StopYield(reopen: false);
+        return false;
+    }
+
     /// <summary>~30 times a second, from the gaze loop.</summary>
     private void UpdateYield(Native.POINT cursor)
     {
+        if (ShakeAside(cursor)) return;
         if (!_settings.YieldToCursor || _mode != Mode.Compact || _dragging || _hidden || _fullscreenHidden || !Island.IsVisible)
         {
             if (_yield.Reset()) StopYield(reopen: false);
@@ -114,7 +159,7 @@ public partial class MainWindow
     {
         if (app == _frontApp) return;
         _frontApp = app;
-        if (!_settings.PlacePerApp || _dragging || _hidden || _editMode) return;
+        if (!_settings.PlacePerApp || _settings.Attach != "" || _dragging || _hidden || _editMode) return;
         string? slot = app != null && _settings.AppPlaces.ContainsKey(app) ? app : null;
         if (slot == _placeOwner) return;
         _placeOwner = slot;
@@ -122,7 +167,7 @@ public partial class MainWindow
     }
 
     /// <summary>A drag begins: the place it ends at belongs to the program in front (or is the usual one).</summary>
-    private void OnDragStarted() => _placeOwner = _settings.PlacePerApp ? _frontApp : null;
+    private void OnDragStarted() => _placeOwner = _settings.PlacePerApp && _settings.Attach == "" ? _frontApp : null;
 
     private (double Cx, double Top) PlaceOf(string? slot) =>
         slot != null && _settings.AppPlaces.TryGetValue(slot, out var at) && at.Length == 2
@@ -131,13 +176,8 @@ public partial class MainWindow
 
     private void FloatToPlace()
     {
-        var (cx, top) = PlaceOf(_placeOwner);
-        _px.Snap(Left);
-        _py.Snap(Top);
-        _px.Target = cx - Width / 2;
-        _py.Target = _settings.Docked ? MonitorTop() : top;
-        _posActive = true;
-        StartRendering();
+        UpdateEdge();
+        FollowEdge(animate: true);
     }
 
     /// <summary>"Align to centre" while a program has its own place: forget that place, back to the usual one.</summary>

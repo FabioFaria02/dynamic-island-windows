@@ -227,7 +227,16 @@ public partial class MainWindow
         HomeWeatherChip.IsChecked = _settings.HomeWeather;
         HomeAppsChip.IsChecked = _settings.HomeApps;
         HoverSwitch.IsChecked = _settings.ExpandOnHover;
+        LineModeSwitch.IsChecked = _settings.LineMode;
+        RefreshMoreSettings();
+        (_settings.LineHover == "show" ? LineHoverShow : LineHoverOpen).IsChecked = true;
+        LineHoverRow.IsEnabled = LineAfterRow.IsEnabled = _settings.LineMode;
+        foreach (RadioButton chip in LineAfterChips.Children)
+            chip.IsChecked = (string)chip.Tag == NearestStep(_settings.LineAfterNotificationSeconds, [0, 3, 5, 10]).ToString();
+        foreach (RadioButton chip in NotifyTimeChips.Children)
+            chip.IsChecked = (string)chip.Tag == NearestNotifyTime().ToString();
         YieldSwitch.IsChecked = _settings.YieldToCursor;
+        ShakeSwitch.IsChecked = _settings.ShakeToHide;
         PlacePerAppSwitch.IsChecked = _settings.PlacePerApp;
         FullscreenSwitch.IsChecked = _settings.HideInFullscreen;
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
@@ -311,7 +320,14 @@ public partial class MainWindow
         if (sender == FullscreenSwitch && FullscreenSwitch.IsChecked == true) GameStatsSwitch.IsChecked = false;
         if (sender == GameStatsSwitch && GameStatsSwitch.IsChecked == true) FullscreenSwitch.IsChecked = false;
         _settings.ExpandOnHover = HoverSwitch.IsChecked == true;
+        if (_settings.LineMode != (LineModeSwitch.IsChecked == true))
+        {
+            _settings.LineMode = LineModeSwitch.IsChecked == true;
+            LineHoverRow.IsEnabled = LineAfterRow.IsEnabled = _settings.LineMode;
+            ApplyLineMode();
+        }
         _settings.YieldToCursor = YieldSwitch.IsChecked == true;
+        _settings.ShakeToHide = ShakeSwitch.IsChecked == true;
         if (_settings.PlacePerApp != (PlacePerAppSwitch.IsChecked == true))
         {
             _settings.PlacePerApp = PlacePerAppSwitch.IsChecked == true;
