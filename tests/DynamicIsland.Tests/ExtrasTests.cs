@@ -109,3 +109,20 @@ public class ClaudeDoingTests
         Assert.Equal("SomeNewTool", ClaudeBridge.Doing("SomeNewTool", null));
     }
 }
+
+public class ClaudeContextTests
+{
+    [Fact]
+    public void TheLastAssistantUsageOverTheWindow()
+    {
+        string[] lines =
+        [
+            """{"type":"assistant","message":{"usage":{"input_tokens":10,"cache_read_input_tokens":40000,"output_tokens":5}}}""",
+            """{"type":"user","message":{"content":"hi"}}""",
+            """{"type":"assistant","message":{"usage":{"input_tokens":1000,"cache_creation_input_tokens":9000,"cache_read_input_tokens":90000,"output_tokens":50}}}""",
+            """{"broken""",
+        ];
+        Assert.Equal(0.5, ClaudeBridge.ContextOfLines(lines)!.Value, 3);
+        Assert.Null(ClaudeBridge.ContextOfLines(["""{"type":"user"}"""]));
+    }
+}

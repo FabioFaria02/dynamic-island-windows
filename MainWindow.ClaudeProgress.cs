@@ -18,6 +18,11 @@ public partial class MainWindow
     private DateTime? _claudeSince;
     private DateTime _claudeHeard;
     private string? _claudeTool, _claudeProject;
+    private double? _claudeContext;
+    private DateTime? _claudePlanSince;
+
+    /// <summary>" · 45% ctx" when the context is known.</summary>
+    private string ContextText => _claudeContext is { } c ? " · " + L.F("контекст {0:0}%", c * 100) : "";
 
     /// <summary>From the hooks: a prompt sent (it starts), a tool used, or it stopped.</summary>
     private void OnClaudeActivity(string agent, string project, string kind, string? detail)
@@ -27,7 +32,7 @@ public partial class MainWindow
         _claudeProject = project;
         switch (kind)
         {
-            case "start": _claudeSince = DateTime.Now; _claudeTool = null; _claudeDoneAt = null; break;
+            case "start": _claudeSince = DateTime.Now; _claudeTool = null; _claudeDoneAt = null; _claudePlanSince = null; break;
             case "tool": _claudeSince ??= DateTime.Now; _claudeTool = detail; break;
             case "stop": if (_claudeSince != null) _claudeDoneAt = DateTime.Now; _claudeSince = null; break;
         }
@@ -59,6 +64,15 @@ public partial class MainWindow
             var now = plan.Tasks.FirstOrDefault(t => t.Status == ClaudePlan.Status.InProgress);
             string doing = justDone ? L.T("готово") : now != null ? Shorten(string.IsNullOrWhiteSpace(now.ActiveForm) ? now.Subject : now.ActiveForm!, 30)
                          : _claudeTool ?? L.T("думает…");
+            // the time still needed, by the pace so far: time spent over the tasks done, times the ones left
+            _claudePlanSince ??= _claudeSince ?? DateTime.Now;
+            if (!justDone && done > 0 && done < total)
+            {
+                var spent = DateTime.Now - _claudePlanSince.Value;
+                var left = TimeSpan.FromTicks(spent.Ticks / done * (total - done));
+                doing += " · " + L.F("~{0} мин", Math.Max(1, (int)Math.Round(left.TotalMinutes)));
+            }
+            doing += ContextText;
             var tip = string.Join("\n", plan.Tasks.Select(t => (t.Status switch
             {
                 ClaudePlan.Status.Completed => "✓ ",
@@ -69,7 +83,7 @@ public partial class MainWindow
         }
         var len = DateTime.Now - (_claudeSince ?? DateTime.Now);
         string count = justDone ? "✓" : len.TotalHours >= 1 ? len.ToString(@"h\:mm\:ss") : len.ToString(@"m\:ss");
-        return (count, justDone ? 1 : -1, justDone ? L.T("готово") : Shorten(_claudeTool ?? L.T("думает…"), 30),
+        return (count, justDone ? 1 : -1, (justDone ? L.T("готово") : Shorten(_claudeTool ?? L.T("думает…"), 30)) + ContextText,
                 "Claude Code" + (string.IsNullOrEmpty(_claudeProject) ? "" : " · " + _claudeProject));
     }
 
