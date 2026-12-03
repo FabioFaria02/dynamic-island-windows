@@ -105,12 +105,24 @@ public partial class MainWindow
             LineModeSwitch.IsChecked = _settings.LineMode;
             LineHoverRow.IsEnabled = LineAfterRow.IsEnabled = _settings.LineMode;
         }
+        RefreshLineButton();
         ShowToast("", _settings.LineMode ? L.T("Режим линии включён") : L.T("Остров всегда на виду"), L.T("Ctrl+Alt+L — переключить"));
+    }
+
+    private void LineModeButton_Click(object sender, RoutedEventArgs e) => ToggleLineMode();
+
+    /// <summary>The header's line-mode button lights up while line mode is on.</summary>
+    private void RefreshLineButton()
+    {
+        if (_settings.LineMode) LineModeButton.SetResourceReference(ForegroundProperty, "Accent");
+        else LineModeButton.SetResourceReference(ForegroundProperty, "Fg");
+        LineModeButton.ToolTip = (_settings.LineMode ? L.T("Режим линии включён") : L.T("Остров всегда на виду")) + " · Ctrl+Alt+L";
     }
 
     /// <summary>Line mode turned on or off in the settings.</summary>
     private void ApplyLineMode()
     {
+        RefreshLineButton();
         if (_settings.LineMode)
         {
             if (_mode == Mode.Compact) ScheduleTuck();

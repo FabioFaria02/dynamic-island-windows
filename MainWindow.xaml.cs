@@ -106,7 +106,7 @@ public partial class MainWindow : Window
             if (_mode == Mode.Command) CloseCommandBar();
         };
         Loaded += async (_, _) => await OnLoadedAsync(args);
-        Loaded += (_, _) => ScheduleTuck(1500);   // line mode: shown for a moment at start, then into the line
+        Loaded += (_, _) => { ScheduleTuck(1500); RefreshLineButton(); };   // line mode: shown for a moment at start, then into the line
         Closing += (_, _) => Shutdown();
         // Windows is shutting down / the user signs out: close properly instead of being killed
         Application.Current.SessionEnding += (_, _) => { if (!_shutDown) Close(); };
@@ -4130,7 +4130,7 @@ public partial class MainWindow : Window
     {
         for (var d = e.OriginalSource as DependencyObject; d != null && d != Island; d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
         {
-            if (d is Slider or ComboBox or TextBoxBase or Views.EqView) return;
+            if (d is Slider or ComboBox or TextBoxBase or Views.EqView or Views.NotificationStack) return;   // they use the wheel themselves
             if (d is ScrollViewer sv && (sv.ScrollableHeight > 0.5 || sv.ScrollableWidth > 0.5)) return;
         }
         e.Handled = true;
@@ -4525,6 +4525,7 @@ public partial class MainWindow : Window
         }
 
         if (_mode == Mode.Compact) Drive(Character);
+        if (_mode == Mode.Toast && ToastBuddy.Visibility == Visibility.Visible) Drive(ToastBuddy, Views.CharacterMood.Happy);
         // the Claude Code buddy on the chat window
         bool buddy = _settings.Character == "clawd" && _mode == Mode.Expanded && TabChat.IsChecked == true;
         var buddyVis = buddy ? Visibility.Visible : Visibility.Collapsed;
@@ -4587,7 +4588,7 @@ public partial class MainWindow : Window
         Views.NotificationStack.Item? kept = null;
         if (keep)
         {
-            kept = new(glyph, badge, title, text, DateTime.Now, onClick);
+            kept = new(glyph, badge, title, text, DateTime.Now, onClick, app);
             HomeMissed.Add(kept);
         }
         if (_tucked) ShowIsland();   // line mode: a notification brings the island down while it is shown

@@ -2,7 +2,8 @@ name: Build
 
 on:
   push:
-    branches: [main, hyper-island-line-mode]
+    # every branch: what is being worked on reaches the installed island as an update
+    branches: ['**']
   workflow_dispatch:
 
 # publishing a release for the app's own updater

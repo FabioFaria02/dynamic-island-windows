@@ -20,6 +20,7 @@ public partial class MainWindow
         bool rich = _toastRich;
         // a program's icon: drawn on a soft tile (many app icons are a white shape on nothing)
         bool appIcon = badge is ImageBrush;
+        ToastBuddy.Visibility = Visibility.Collapsed;   // only Claude Code's "finished" shows it (ShowClaudeDone)
         if (badge is ImageBrush ib)
         {
             ToastLogo.Source = ib.ImageSource;
@@ -37,9 +38,10 @@ public partial class MainWindow
         ToastApp.Visibility = app == null ? Visibility.Collapsed : Visibility.Visible;
 
         // a program's icon sits in a rounded square, like on a phone; a glyph stays in its circle
-        ToastBadge.Width = ToastBadge.Height = rich ? 40 : 36;
-        ToastBadge.CornerRadius = new CornerRadius(appIcon ? 11 : rich ? 20 : 18);
-        ToastTitle.FontSize = rich ? 13.5 : 13;
+        ToastBadge.Width = ToastBadge.Height = rich ? 44 : 36;
+        ToastBadge.CornerRadius = new CornerRadius(appIcon ? 12 : rich ? 22 : 18);
+        ToastTitle.FontSize = rich ? 14 : 13;
+        ToastBody.Margin = new Thickness(rich ? 4 : 0, rich ? 13 : 9, rich ? 2 : 0, rich ? 13 : 9);
 
         // a message's text: up to three lines on the card
         ToastText.TextWrapping = rich ? TextWrapping.Wrap : TextWrapping.NoWrap;
@@ -47,7 +49,7 @@ public partial class MainWindow
         ToastText.FontSize = rich ? 12 : 11.5;
 
         ToastClose.Visibility = rich ? Visibility.Visible : Visibility.Collapsed;
-        ToastTrack.Visibility = rich && !Services.Motion.Reduced ? Visibility.Visible : Visibility.Collapsed;
+        ToastTrack.Visibility = Visibility.Collapsed;   // no countdown line: the notice just goes when its time is up
 
         ToastActions.Children.Clear();
         if (actions is { Count: > 0 })
@@ -61,7 +63,7 @@ public partial class MainWindow
                     Style = (Style)FindResource(first ? "AccentPill" : "Pill"),
                     Padding = new Thickness(13, 5, 13, 5),
                     FontSize = 11.5,
-                    Margin = new Thickness(0, 0, 6, 0),
+                    Margin = new Thickness(3, 0, 3, 0),
                 };
                 var act = run;
                 b.Click += (_, e) =>

@@ -71,4 +71,13 @@ public class NotificationStackTests
         Assert.Equal(2, resized);
         Assert.True(st.TestState.ListHeight < before);
     });
+
+    [Fact]
+    public void ManyNotificationsOpenNoTallerThanTheCap() => Sta(() =>
+    {
+        var st = Stack(10);
+        st.TestHover(true);
+        Assert.True(st.Expanded);
+        Assert.True(st.TestState.ListHeight <= st.MaxOpenHeight + 0.5);
+    });
 }

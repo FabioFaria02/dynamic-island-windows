@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using DynamicIsland.Services;
 
 namespace DynamicIsland;
@@ -19,6 +19,7 @@ public partial class MainWindow
         _bridge.Notified += n => Dispatcher.BeginInvoke(() => OnClaudeNotice(n));
         _bridge.PlanChanged += p => Dispatcher.BeginInvoke(() => ShowClaudePlan(p));
         _bridge.EventArrived += agent => Dispatcher.BeginInvoke(() => OnHookEvent(agent));
+        _bridge.Activity += (agent, project, kind, detail) => Dispatcher.BeginInvoke(() => OnClaudeActivity(agent, project, kind, detail));
         _bridge.CheckArrived += nonce => { lock (_hookChecks) if (_hookChecks.Remove(nonce, out var done)) done.TrySetResult(); };
         _planFade.Tick += (_, _) => { _planFade.Stop(); ClaudePlanTile.Visibility = Visibility.Collapsed; RefitIsland(); };
         _bridge.Start();
@@ -91,8 +92,19 @@ public partial class MainWindow
         var preview = n.Message.Replace('\n', ' ').Trim();
 
         _claudeInfoText = n.Message;
+        bool done = n.Kind == "stop";
         ShowToast(codex ? "◎" : "✳", title, project + (preview.Length > 0 ? preview : L.T("готово")), () => ShowClaudeMessage(n),
-            codex ? CodexGreen : (System.Windows.Media.Brush)FindResource("ClaudeOrange"), ms: 6000, keep: true);
+            codex ? CodexGreen : (System.Windows.Media.Brush)FindResource("ClaudeOrange"), ms: done ? 9000 : 6000, keep: true,
+            app: n.Agent, actions: done
+                ? [(L.T("Открыть"), () => FocusAgentWindow(n.Agent, n.Project)), (L.T("Показать ответ"), () => ShowClaudeMessage(n))]
+                : null);
+        // Claude Code finished: its character jumps for joy on the card instead of the star
+        if (done && !codex && _mode == Mode.Toast)
+        {
+            ToastIcon.Visibility = Visibility.Collapsed;
+            ToastBuddy.Visibility = Visibility.Visible;
+            ToastBuddy.Cheer();
+        }
     }
 
     private void ShowClaudeMessage(ClaudeBridge.Notice n)
@@ -274,5 +286,28 @@ public partial class MainWindow
         ClaudePlanTile.Visibility = Visibility.Visible;
         if (plan.Tasks.All(t => t.Status == ClaudePlan.Status.Completed)) _planFade.Start();
         RefitIsland();
+    }
+
+    /// <summary>
+    /// "Open" on an agent's notice: the window it works in — a terminal or an editor whose title names the project
+    /// (or the agent), else the first terminal or editor that is open.
+    /// </summary>
+    private static void FocusAgentWindow(string agent, string project)
+    {
+        string[] hosts = ["WindowsTerminal", "Code", "Cursor", "Windsurf", "pwsh", "powershell", "cmd", "wezterm-gui", "alacritty", "idea64", "rider64"];
+        var all = System.Diagnostics.Process.GetProcesses();
+        try
+        {
+            var open = all.Where(p => { try { return p.MainWindowHandle != IntPtr.Zero && hosts.Contains(p.ProcessName, StringComparer.OrdinalIgnoreCase); } catch { return false; } }).ToList();
+            var pick = open.FirstOrDefault(p => project.Length > 0 && p.MainWindowTitle.Contains(project, StringComparison.OrdinalIgnoreCase))
+                    ?? open.FirstOrDefault(p => p.MainWindowTitle.Contains(agent.Split(' ')[0], StringComparison.OrdinalIgnoreCase))
+                    ?? open.OrderBy(p => Array.FindIndex(hosts, h => h.Equals(p.ProcessName, StringComparison.OrdinalIgnoreCase))).FirstOrDefault();
+            if (pick == null) return;
+            var h = pick.MainWindowHandle;
+            if (Native.IsIconic(h)) ShowWindow(h, 9);
+            Native.SetForegroundWindow(h);
+        }
+        catch (Exception ex) { Log.Write("focus agent: " + ex.Message); }
+        finally { foreach (var p in all) p.Dispose(); }
     }
 }

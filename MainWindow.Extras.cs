@@ -37,7 +37,7 @@ public partial class MainWindow
 
     private string? _toastGroupKey;
     private string? _toastGroupApp;
-    private readonly List<string> _toastGroup = [];
+    private readonly List<(string Title, string Text)> _toastGroup = [];
     private int _toastGroupAt;
 
     /// <summary>
@@ -46,17 +46,18 @@ public partial class MainWindow
     /// </summary>
     private void GroupToast(string? app, string title, string text)
     {
-        string? key = app == null ? null : app + "\n" + title;
-        if (key != null && _mode == Mode.Toast && key == _toastGroupKey) _toastGroup.Add(text);
+        // one card per program while it is on screen: every chat of that app joins it
+        string? key = app;
+        if (key != null && _mode == Mode.Toast && key == _toastGroupKey) _toastGroup.Add((title, text));
         else
         {
             _toastGroupKey = key;
             _toastGroupApp = app;
             _toastGroup.Clear();
-            _toastGroup.Add(text);
+            _toastGroup.Add((title, text));
         }
         _toastGroupAt = _toastGroup.Count - 1;
-        if (_toastGroup.Count > 1 && app != null) ToastApp.Text = L.F("{0} · сообщений: {1}", app, _toastGroup.Count);
+        if (_toastGroup.Count > 1 && app != null) ToastApp.Text = L.F("{0} · сообщений: {1}", app, _toastGroup.Count) + "  ·  " + L.T("колесо — листать");
     }
 
     /// <summary>The wheel over a grouped card: the previous / next message of that chat.</summary>
@@ -64,7 +65,8 @@ public partial class MainWindow
     {
         if (_mode != Mode.Toast || _toastGroup.Count < 2) return false;
         _toastGroupAt = Math.Clamp(_toastGroupAt + (e.Delta < 0 ? 1 : -1), 0, _toastGroup.Count - 1);
-        ToastText.Text = _toastGroup[_toastGroupAt];
+        ToastTitle.Text = _toastGroup[_toastGroupAt].Title;
+        ToastText.Text = _toastGroup[_toastGroupAt].Text;
         ToastText.Visibility = ToastText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ToastApp.Text = $"{_toastGroupApp} · {_toastGroupAt + 1}/{_toastGroup.Count}";
         HoldToastProgress();
@@ -91,6 +93,7 @@ public partial class MainWindow
         BtBatterySwitch.IsChecked = _settings.BluetoothBattery;
         RefreshBusSettings();
         RefreshOsdHint();
+        BuildSideItemsUi();
         foreach (RadioButton chip in LineLeaveChips.Children)
             chip.IsChecked = (string)chip.Tag == NearestStep(_settings.LineLeaveSeconds, [0, 1, 2, 3]).ToString();
     }
@@ -123,7 +126,9 @@ public partial class MainWindow
 
     private async Task PollBluetoothAsync()
     {
-        if (!_settings.BluetoothBattery || _btBusy) return;
+        // read for the System tab too; the notices only when they are switched on
+        bool notify = _settings.BluetoothBattery;
+        if (_btBusy || !notify && !(TabSystem.IsChecked == true && _mode == Mode.Expanded)) return;
         _btBusy = true;
         try
         {
@@ -133,10 +138,10 @@ public partial class MainWindow
                 _bt.TryGetValue(d.Name, out var was);
                 bool low = d.Battery is { } b && b <= 20;
                 bool lowWarned = was.LowWarned && !(d.Battery is > 30);
-                if (_btPrimed && d.Connected && !was.Connected)
+                if (notify && _btPrimed && d.Connected && !was.Connected)
                     ShowToast("", d.Name, d.Battery is { } lvl ? L.F("Подключено · заряд {0}%", lvl) : L.T("Подключено"),
                         badge: (Brush)FindResource("AccentBlue"), keep: true, app: "Bluetooth");
-                else if (d.Connected && low && !lowWarned)
+                else if (notify && d.Connected && low && !lowWarned)
                 {
                     ShowToast("", L.F("Низкий заряд · {0}", d.Name), L.F("Осталось {0}%", d.Battery!.Value),
                         badge: (Brush)FindResource("Warm"), keep: true, app: "Bluetooth");
@@ -148,6 +153,7 @@ public partial class MainWindow
                 if (devices.All(d => !d.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || !d.Connected))
                     _bt[name] = _bt[name] with { Connected = false };
             _btPrimed = true;
+            RenderBluetoothTile();
         }
         catch (Exception ex) { Log.Write("bluetooth: " + ex.Message); }
         finally { _btBusy = false; }
@@ -245,5 +251,51 @@ public partial class MainWindow
         if (_settingsLoading || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int secs)) return;
         _settings.LineLeaveSeconds = secs;
         _settings.Save();
+    }
+
+    // ================================================================ Bluetooth on the System tab
+
+    /// <summary>Every device Windows knows a battery for (connected first), with a level bar; earbuds that Windows
+    /// lists separately (left / right) show as two rows.</summary>
+    private void RenderBluetoothTile()
+    {
+        var devices = _bt.Where(kv => kv.Value.Battery != null || kv.Value.Connected)
+            .OrderByDescending(kv => kv.Value.Connected).ThenBy(kv => kv.Key).ToList();
+        BtTile.Visibility = devices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        BtRows.Children.Clear();
+        foreach (var (name, (connected, battery, _)) in devices)
+        {
+            var lower = name.ToLowerInvariant();
+            string glyph = lower.Contains("bud") || lower.Contains("pod") || lower.Contains("head") || lower.Contains("fone") || lower.Contains("ear") || lower.Contains("wh-") || lower.Contains("wf-")
+                ? "\uE7F6" : lower.Contains("mouse") || lower.Contains("rato") || lower.Contains("mx ") ? "\uE962"
+                : lower.Contains("keyboard") || lower.Contains("teclado") ? "\uE765" : lower.Contains("controller") || lower.Contains("xbox") || lower.Contains("dualsense") ? "\uE7FC" : "\uE702";
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8), Opacity = connected ? 1 : 0.55 };
+            var icon = new TextBlock { Text = glyph, FontSize = 15, Width = 26, VerticalAlignment = VerticalAlignment.Center };
+            icon.SetResourceReference(TextBlock.FontFamilyProperty, "IconFont");
+            icon.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
+            var pct = new TextBlock { Text = battery is { } b ? $"{b}%" : connected ? L.T("Подключено") : "—", FontSize = 12.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, MinWidth = 40, TextAlignment = TextAlignment.Right };
+            if (battery is <= 20) pct.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x45, 0x3A)); else pct.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+            DockPanel.SetDock(icon, Dock.Left); DockPanel.SetDock(pct, Dock.Right);
+            row.Children.Add(icon); row.Children.Add(pct);
+            var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var title = new TextBlock { Text = name + (connected ? "" : " · " + L.T("не подключено")), FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis };
+            title.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+            middle.Children.Add(title);
+            if (battery is { } level)
+            {
+                var track = new Grid { Height = 4, Margin = new Thickness(0, 4, 0, 0) };
+                var bg = new Border { CornerRadius = new CornerRadius(2) };
+                bg.SetResourceReference(Border.BackgroundProperty, "TrackBg");
+                var fill = new Border { CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, RenderTransformOrigin = new Point(0, 0.5),
+                    Background = level <= 20 ? new SolidColorBrush(Color.FromRgb(0xFF, 0x45, 0x3A)) : (Brush)FindResource("Accent"),
+                    RenderTransform = new ScaleTransform(Math.Clamp(level / 100.0, 0.02, 1), 1) };
+                fill.SetBinding(WidthProperty, new System.Windows.Data.Binding(nameof(ActualWidth)) { Source = track });
+                track.Children.Add(bg); track.Children.Add(fill);
+                middle.Children.Add(track);
+            }
+            row.Children.Add(middle);
+            BtRows.Children.Add(row);
+        }
+        if (TabSystem.IsChecked == true && _mode == Mode.Expanded) Remeasure();
     }
 }

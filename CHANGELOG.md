@@ -21,6 +21,10 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Shortcuts**: Ctrl+Alt+B the bus island on/off, Ctrl+Alt+L line mode on/off.
 - Windows' own volume pop-up can be hidden (Windows 10).
 - **Clicking what's behind the island**: it steps aside for ordinary moves to a browser's tabs too (700 px/s instead of 1200) and waits 0.9 s before coming back, so a click aimed at a tab lands there; and a **shake of the mouse** near it makes it see-through and click-through for a few seconds.
+- **Side bar**: one little bar beside the folded island, made of the parts you add in Settings → Side bar, in your order (the next bus, one stop's bus, Claude Code's progress, the weather, a Bluetooth battery); as wide as what it shows.
+- **Notifications**: grouped by app (the popup and the Home list), no countdown line, a tidier centred card; the wheel scrolls the Home list instead of switching pages, and a long list no longer grows past the top of the screen. Their settings have their own tab.
+- **Claude Code**: progress even without a task list (how long it works, what tool it uses); when it finishes, its character jumps on the notice, with Open and Show the reply.
+- Line mode button next to Settings; Home bus card: how many buses and a compact look; Bluetooth devices and batteries on the System tab; several calendar links.
 - **Search in Settings**: type a word, the sections with it stay and the setting lights up.
 - Line mode: how long the island stays after the cursor leaves (0–3 s). Reminders also take "lembrete …" and say how to write the time when it is missing.
 
@@ -41,6 +45,10 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Сочетания клавиш**: Ctrl+Alt+B — автобус рядом, Ctrl+Alt+L — режим линии.
 - Системный индикатор громкости Windows можно скрыть (Windows 10).
 - **Клик по тому, что за островом**: он уступает и обычному движению к вкладкам браузера (700 пикс/с вместо 1200) и возвращается через 0,9 с, так что клик по вкладке попадает в неё; а **встряхнув мышь** рядом, его можно сделать прозрачным для кликов на несколько секунд.
+- **Боковая панель**: одна маленькая панель рядом со свёрнутым островом из частей, выбранных в Настройки → Боковая панель, в вашем порядке (ближайший автобус, автобус остановки, прогресс Claude Code, погода, заряд Bluetooth); ширина по содержимому.
+- **Уведомления**: по приложениям (всплывающее и список на «Главной»), без полоски времени, аккуратная карточка по центру; колесо прокручивает список на «Главной», а не листает вкладки, и длинный список больше не уходит за верх экрана. Их настройки — на своей вкладке.
+- **Claude Code**: прогресс и без списка задач (сколько работает, какой инструмент); когда закончил — его персонаж прыгает на уведомлении, с кнопками «Открыть» и «Показать ответ».
+- Кнопка режима линии рядом с настройками; карточка автобусов: сколько и компактный вид; устройства Bluetooth и заряд на вкладке «Система»; несколько ссылок на календари.
 - **Поиск в настройках**: введите слово — останутся разделы с ним, а сама настройка подсветится.
 - Режим линии: сколько остров держится после ухода курсора (0–3 с). Напоминания понимают и «lembrete …» и подсказывают, как написать время, если его нет.
 

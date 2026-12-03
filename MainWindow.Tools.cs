@@ -361,8 +361,8 @@ public partial class MainWindow
             EventsList.Children.Add(new TextBlock { Text = L.T("На неделю ничего не запланировано"), Style = (Style)FindResource("Muted") });
         IcsStatus.Text = _calendar.Error != null
             ? L.T("Не удалось загрузить календарь: ") + _calendar.Error
-            : _settings.CalendarIcs.Length > 0 ? L.T("Календарь подключён, обновляется каждые 15 минут.")
-            : L.T("Google Календарь → Настройки календаря → «Секретный адрес в формате iCal».");
+            : _settings.CalendarIcs.Length > 0 ? L.F("Календарей подключено: {0}, обновляются каждые 15 минут.", CalendarService.Links(_settings.CalendarIcs).Count)
+            : L.T("Можно несколько календарей — по ссылке на строку. Google: настройки календаря → «Секретный адрес в формате iCal» (и для календарей, которыми с вами поделились, если вам разрешено управлять доступом; иначе ссылку даёт владелец). Outlook: Настройки → Календарь → Общие календари → Опубликовать (ICS).");
         Remeasure();
     }
 
@@ -393,7 +393,8 @@ public partial class MainWindow
 
     private async void IcsApply_Click(object sender, RoutedEventArgs e)
     {
-        _settings.CalendarIcs = IcsBox.Text.Trim();
+        _settings.CalendarIcs = string.Join("\n", CalendarService.Links(IcsBox.Text));
+        IcsBox.Text = _settings.CalendarIcs;
         _settings.Save();
         IcsStatus.Text = L.T("Загружаю…");
         await _calendar.RefreshAsync(force: true);

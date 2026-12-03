@@ -145,8 +145,7 @@ public partial class MainWindow
         if (pick.Id != null) { icon = pick.Icon; text = pick.Text; ring = pick.Ring; ringBrush = pick.Brush; }
         UpdateLiveDots(pick.Id);
         UpdateDiscordPill();
-        UpdateBusPill();
-        UpdateClaudePill();
+        UpdateSideBar();
         if (_tickCount % 12 == 0) KeepWindowsOsd();
 
         LiveSlot.Visibility = icon != null ? Visibility.Visible : Visibility.Collapsed;
@@ -438,6 +437,7 @@ public partial class MainWindow
 
     private async Task RefreshSystemAsync(bool full)
     {
+        if (full) _ = PollBluetoothAsync();   // the devices' batteries for the tile
         if (_stats.Last == null && !_statsBusy)
         {
             // first sample can take seconds (perf counters warm up) - don't hold the tab for it
