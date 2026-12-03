@@ -1266,5 +1266,9 @@
  "Компактно": "Kompakt",
  "Боковая панель": "Seitenleiste",
  "РЯДОМ С ОСТРОВОМ": "NEBEN DER INSEL",
- "Маленькая панель рядом со свёрнутым островом. Добавьте, что в ней показывать, и в каком порядке; она становится шире или уже по содержимому и не показывается, когда сказать нечего.": "Eine kleine Leiste neben der eingeklappten Insel. Füge hinzu, was sie zeigt und in welcher Reihenfolge; sie wird mit dem Inhalt breiter oder schmaler und erscheint nicht, wenn es nichts zu zeigen gibt."
+ "Маленькая панель рядом со свёрнутым островом. Добавьте, что в ней показывать, и в каком порядке; она становится шире или уже по содержимому и не показывается, когда сказать нечего.": "Eine kleine Leiste neben der eingeklappten Insel. Füge hinzu, was sie zeigt und in welcher Reihenfolge; sie wird mit dem Inhalt breiter oder schmaler und erscheint nicht, wenn es nichts zu zeigen gibt.",
+ "Выключите — все виджеты пропадут с рабочего стола; включите — вернутся на свои места.": "Aus: Alle Widgets verschwinden vom Desktop; an: Sie kommen an ihren Platz zurück.",
+ "ещё {0}": "{0} weitere",
+ "контекст {0:0}%": "Kontext {0:0}%",
+ "~{0} мин": "~{0} Min."
 }

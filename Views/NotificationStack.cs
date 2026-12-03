@@ -18,7 +18,12 @@ namespace DynamicIsland.Views;
 public sealed class NotificationStack : StackPanel
 {
     /// <param name="App">The program it came from: a newer notice from the same program takes its card (with the count).</param>
-    public sealed record Item(string Glyph, Brush? Badge, string Title, string? Body, DateTime At, Action? Open, string? App = null, int Count = 1);
+    public sealed record Item(string Glyph, Brush? Badge, string Title, string? Body, DateTime At, Action? Open, string? App = null, int Count = 1,
+        IReadOnlyList<string>? History = null)
+    {
+        /// <summary>The message as one line: "Who: what".</summary>
+        public string Line => string.IsNullOrWhiteSpace(Body) ? Title : Title + ": " + Body;
+    }
 
     // notification-stack.tsx
     private const double Peek = 10, Gap = 8, FallbackHeight = 72;
@@ -29,6 +34,8 @@ public sealed class NotificationStack : StackPanel
     private static readonly double SpringC = 2 * Math.Sqrt(SpringK);
     private static readonly CubicBezierEase EaseOut = new(0.23, 1, 0.32, 1);
     public const int MaxCards = 12;
+    /// <summary>How many messages a grouped card remembers.</summary>
+    private const int MaxHistory = 12;
 
     private sealed class Tween(double v)
     {
@@ -142,7 +149,10 @@ public sealed class NotificationStack : StackPanel
         // one card per program: the newest message takes the older one's place, and counts it
         if (item.App != null && _cards.FirstOrDefault(c => !c.Leaving && c.Item.App == item.App) is { } same)
         {
-            item = item with { Count = same.Item.Count + 1 };
+            // the newest first, the ones before under it (what the group holds, readable on the card)
+            var history = new List<string> { item.Line };
+            history.AddRange(same.Item.History ?? [same.Item.Line]);
+            item = item with { Count = same.Item.Count + 1, History = history.Take(MaxHistory).ToList() };
             Remove(same, report: false);
         }
         var card = MakeCard(item);
@@ -213,7 +223,7 @@ public sealed class NotificationStack : StackPanel
 
         bool grouped = item.Count > 1 && item.App != null;
         var title = new TextBlock { Text = grouped ? L.F("{0} · сообщений: {1}", item.App!, item.Count) : item.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-        if (grouped) item = item with { Body = string.IsNullOrWhiteSpace(item.Body) ? item.Title : item.Title + ": " + item.Body };
+        // a group shows its newest messages, one per line
         var time = new TextBlock { Text = Ago(item.At), FontSize = 11, Margin = new Thickness(8, 1, 0, 0) };
         time.SetResourceReference(TextBlock.ForegroundProperty, "Fg3");
         var top = new DockPanel { LastChildFill = true };
@@ -221,7 +231,22 @@ public sealed class NotificationStack : StackPanel
         top.Children.Add(time);
         top.Children.Add(title);
         var text = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { top } };
-        if (!string.IsNullOrWhiteSpace(item.Body))
+        if (grouped && item.History is { Count: > 0 } lines)
+        {
+            foreach (var line in lines.Take(4))
+            {
+                var l = new TextBlock { Text = line, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) };
+                l.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
+                text.Children.Add(l);
+            }
+            if (lines.Count > 4)
+            {
+                var more = new TextBlock { Text = L.F("ещё {0}", item.Count - 4), FontSize = 11, Margin = new Thickness(0, 2, 0, 0) };
+                more.SetResourceReference(TextBlock.ForegroundProperty, "Fg3");
+                text.Children.Add(more);
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(item.Body))
         {
             var body = new TextBlock { Text = item.Body, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 34, Margin = new Thickness(0, 2, 0, 0) };
             body.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");

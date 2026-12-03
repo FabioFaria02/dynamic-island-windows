@@ -133,8 +133,11 @@ public partial class MainWindow
     private void UpdateSideBar()
     {
         var parts = _settings.SideItems.Select(SidePart).Where(p => p != null).Select(p => p!.Value).ToList();
-        bool want = parts.Count > 0 && SideRoom;
-        if (want && !_sideShown && !(_w.IsSettled && _h.IsSettled)) return;   // it comes once the island has landed
+        // line mode, tucked away: Claude Code's progress still shows, on its own, just under the line
+        bool underLine = _tucked && !_fullscreenHidden && IsLoaded;
+        if (underLine) parts = parts.Where(p => p.Key.StartsWith("claude")).ToList();
+        bool want = parts.Count > 0 && (SideRoom || underLine);
+        if (want && !underLine && !_sideShown && !(_w.IsSettled && _h.IsSettled)) return;   // it comes once the island has landed
         if (!want)
         {
             if (_sideShown) FadeSide(_sideBar!, false, ref _sideShown);
@@ -167,8 +170,24 @@ public partial class MainWindow
         }
         // Claude working without a measurable progress: its ring breathes
         if (_sideClaudeRing != null && ClaudeState() is { Ring: < 0 }) _sideClaudeRing.Opacity = 0.55 + 0.45 * Math.Sin(_tickCount * 0.5);
-        if (!PlaceSide(_sideBar, SideTaken, _sideShown)) { if (_sideShown) FadeSide(_sideBar, false, ref _sideShown); return; }
+        bool placed = underLine ? PlaceUnderLine(_sideBar) : PlaceSide(_sideBar, SideTaken, _sideShown);
+        if (!placed) { if (_sideShown) FadeSide(_sideBar, false, ref _sideShown); return; }
         if (!_sideShown) FadeSide(_sideBar, true, ref _sideShown);
+    }
+
+    /// <summary>Tucked into the line: the bar sits centred just under it.</summary>
+    private bool PlaceUnderLine(FrameworkElement e)
+    {
+        e.LayoutTransform = Island.LayoutTransform;
+        e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var size = e.DesiredSize;
+        if (size.Width < 1) return false;
+        e.BeginAnimation(Canvas.LeftProperty, null);
+        e.BeginAnimation(Canvas.TopProperty, null);
+        Canvas.SetLeft(e, Math.Round((Root.ActualWidth - size.Width) / 2));
+        Canvas.SetTop(e, 10);
+        _sideAt.Remove(e);
+        return true;
     }
 
     // ================================================================ settings: the side bar's parts

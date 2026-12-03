@@ -81,6 +81,8 @@ public sealed class ClaudeBridge
     public event Action<string>? EventArrived;
     /// <summary>What an agent is doing: (agent, project, "start" | "tool" | "stop", a short description).</summary>
     public event Action<string, string, string, string?>? Activity;
+    /// <summary>How full the session's context is (agent, 0…1), read from its transcript after each prompt and tool.</summary>
+    public event Action<string, double>? ContextUsed;
     /// <summary>The check from Settings came through the installed hook: its nonce (background thread).</summary>
     public event Action<string>? CheckArrived;
     private readonly ClaudePlan _plan = new();
@@ -178,6 +180,9 @@ public sealed class ClaudeBridge
                 case "/notify":
                 {
                     var evt = json["hook_event_name"]?.GetValue<string>() ?? "";
+                    if (json["transcript_path"]?.GetValue<string>() is { Length: > 0 } transcript && evt is "UserPromptSubmit" or "PostToolUse" or "Stop"
+                        && ContextOf(transcript) is { } used)
+                        ContextUsed?.Invoke(agent, used);
                     if (evt == "UserPromptSubmit")
                         Activity?.Invoke(agent, project, "start", null);
                     else if (evt == "PostToolUse")
@@ -255,5 +260,43 @@ public sealed class ClaudeBridge
             null or "" => L.T("работает"),
             _ => tool,
         };
+    }
+
+    /// <summary>
+    /// How full the context is: the last assistant message's usage in the session's transcript (input + cache tokens) over
+    /// the window (200 000 tokens; past that, the 1 000 000 one). Only the file's last 256 KB are read. Null if unknown.
+    /// </summary>
+    internal static double? ContextOf(string transcriptPath)
+    {
+        try
+        {
+            using var f = new FileStream(transcriptPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            long from = Math.Max(0, f.Length - 256 * 1024);
+            f.Seek(from, SeekOrigin.Begin);
+            using var r = new StreamReader(f, Encoding.UTF8);
+            var lines = r.ReadToEnd().Split('\n');
+            return ContextOfLines(lines);
+        }
+        catch { return null; }
+    }
+
+    internal static double? ContextOfLines(IReadOnlyList<string> lines)
+    {
+        for (int i = lines.Count - 1; i >= 0; i--)
+        {
+            var line = lines[i];
+            if (!line.Contains("\"usage\"")) continue;
+            try
+            {
+                if (JsonNode.Parse(line)?["message"]?["usage"] is not JsonObject u) continue;
+                long Tok(string k) => u[k] is JsonValue v && v.TryGetValue<long>(out var n) ? n : 0;
+                long used = Tok("input_tokens") + Tok("cache_creation_input_tokens") + Tok("cache_read_input_tokens");
+                if (used <= 0) continue;
+                double window = used > 200_000 ? 1_000_000 : 200_000;
+                return Math.Clamp(used / window, 0, 1);
+            }
+            catch { /* a line cut in half at the start of the read */ }
+        }
+        return null;
     }
 }

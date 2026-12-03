@@ -20,6 +20,7 @@ public partial class MainWindow
         _bridge.PlanChanged += p => Dispatcher.BeginInvoke(() => ShowClaudePlan(p));
         _bridge.EventArrived += agent => Dispatcher.BeginInvoke(() => OnHookEvent(agent));
         _bridge.Activity += (agent, project, kind, detail) => Dispatcher.BeginInvoke(() => OnClaudeActivity(agent, project, kind, detail));
+        _bridge.ContextUsed += (agent, used) => Dispatcher.BeginInvoke(() => { if (agent == "Claude Code") _claudeContext = used; });
         _bridge.CheckArrived += nonce => { lock (_hookChecks) if (_hookChecks.Remove(nonce, out var done)) done.TrySetResult(); };
         _planFade.Tick += (_, _) => { _planFade.Stop(); ClaudePlanTile.Visibility = Visibility.Collapsed; RefitIsland(); };
         _bridge.Start();

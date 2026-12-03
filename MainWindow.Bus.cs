@@ -22,6 +22,9 @@ public partial class MainWindow
     private string? _busProblem;
     private readonly HashSet<string> _busAlerted = [];
 
+    /// <summary>The site a click on a bus opens: your own STCP real-time page.</summary>
+    private const string StcpSite = "https://fabiofaria02.github.io/stcp-realtime/";
+
     /// <summary>Every stop followed, with its lines: the first one, then the others.</summary>
     private List<StcpStopPick> BusPicks()
     {
@@ -119,7 +122,7 @@ public partial class MainWindow
             if (min > at || !_busAlerted.Add(b.A.TripId)) continue;
             ShowToast("", $"{b.A.Line} → {b.A.Headsign}",
                 (min <= 0 ? L.T("Подъезжает") : L.F("Через {0} мин", min)) + (b.A.Delayed ? " · " + L.T("опаздывает") : ""),
-                () => SafeShell.OpenUrl("https://horariostcp.pt"), RouteBrush(b.A), keep: true, app: "STCP · " + b.Stop);
+                () => SafeShell.OpenUrl(StcpSite), RouteBrush(b.A), keep: true, app: "STCP · " + b.Stop);
             break;   // one at a time: the next one gets its turn on the next reading
         }
         if (_busAlerted.Count > 300) _busAlerted.Clear();
@@ -247,7 +250,7 @@ public partial class MainWindow
     private void HomeBus_MouseUp(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject d && FindParent<CheckBox>(d) != null) return;   // the switch, not the card
-        SafeShell.OpenUrl("https://horariostcp.pt");
+        SafeShell.OpenUrl(StcpSite);
     }
 
     private static T? FindParent<T>(DependencyObject? d) where T : DependencyObject
@@ -284,7 +287,7 @@ public partial class MainWindow
         s.Children.Add(head); s.Children.Add(stopName); s.Children.Add(list);
         body.Children.Add(s);
         body.Cursor = Cursors.Hand;
-        body.MouseLeftButtonUp += (_, _) => SafeShell.OpenUrl("https://horariostcp.pt");
+        body.MouseLeftButtonUp += (_, _) => SafeShell.OpenUrl(StcpSite);
         string last = "-";
         return () =>
         {

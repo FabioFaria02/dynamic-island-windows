@@ -1266,5 +1266,9 @@
  "Компактно": "Compacto",
  "Боковая панель": "Barra lateral",
  "РЯДОМ С ОСТРОВОМ": "JUNTO A LA ISLA",
- "Маленькая панель рядом со свёрнутым островом. Добавьте, что в ней показывать, и в каком порядке; она становится шире или уже по содержимому и не показывается, когда сказать нечего.": "Una barra pequeña junto a la isla plegada. Añade qué muestra y en qué orden; crece o se encoge con su contenido y no aparece cuando no tiene nada que decir."
+ "Маленькая панель рядом со свёрнутым островом. Добавьте, что в ней показывать, и в каком порядке; она становится шире или уже по содержимому и не показывается, когда сказать нечего.": "Una barra pequeña junto a la isla plegada. Añade qué muestra y en qué orden; crece o se encoge con su contenido y no aparece cuando no tiene nada que decir.",
+ "Выключите — все виджеты пропадут с рабочего стола; включите — вернутся на свои места.": "Apágalo: todos los widgets se van del escritorio; enciéndelo: vuelven a su sitio.",
+ "ещё {0}": "{0} más",
+ "контекст {0:0}%": "contexto {0:0}%",
+ "~{0} мин": "~{0} min"
 }

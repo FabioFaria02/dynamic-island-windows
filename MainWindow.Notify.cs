@@ -51,33 +51,38 @@ public partial class MainWindow
         ToastClose.Visibility = rich ? Visibility.Visible : Visibility.Collapsed;
         ToastTrack.Visibility = Visibility.Collapsed;   // no countdown line: the notice just goes when its time is up
 
+        // actions with an icon of their own sit beside the cross as small round buttons (the card stays one row high);
+        // any other one gets a pill under the text
         ToastActions.Children.Clear();
+        ToastIconActions.Children.Clear();
         if (actions is { Count: > 0 })
         {
-            bool first = true;
             foreach (var (label, run) in actions)
             {
+                var act = run;
+                void Go(RoutedEventArgs e) { e.Handled = true; DismissToast(); act(); }
+                if (ActionIcon(label) is { } glyph)
+                {
+                    var iconBtn = new Button { Style = (Style)FindResource("IconButton"), Width = 30, Height = 30, FontSize = 12, Content = glyph, ToolTip = label, Margin = new Thickness(2, 0, 2, 0) };
+                    iconBtn.SetResourceReference(BackgroundProperty, "ChipBg");
+                    iconBtn.Click += (_, e) => Go(e);
+                    ToastIconActions.Children.Add(iconBtn);
+                    continue;
+                }
                 var b = new Button
                 {
                     Content = label,
-                    Style = (Style)FindResource(first ? "AccentPill" : "Pill"),
+                    Style = (Style)FindResource(ToastActions.Children.Count == 0 ? "AccentPill" : "Pill"),
                     Padding = new Thickness(13, 5, 13, 5),
                     FontSize = 11.5,
                     Margin = new Thickness(3, 0, 3, 0),
                 };
-                var act = run;
-                b.Click += (_, e) =>
-                {
-                    e.Handled = true;
-                    DismissToast();
-                    act();
-                };
+                b.Click += (_, e) => Go(e);
                 ToastActions.Children.Add(b);
-                first = false;
             }
-            ToastActions.Visibility = Visibility.Visible;
         }
-        else ToastActions.Visibility = Visibility.Collapsed;
+        ToastActions.Visibility = ToastActions.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ToastIconActions.Margin = new Thickness(4, 0, rich ? 30 : 0, 0);
     }
 
     /// <summary>
@@ -95,6 +100,14 @@ public partial class MainWindow
         }
         return System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @" {2,}", " ").Trim();
     }
+
+    /// <summary>The icon for an action that has one (open, copy, show, update), else null (it stays a pill).</summary>
+    private static string? ActionIcon(string label) =>
+        label == L.T("Открыть") ? "\uE8A7"
+        : label.StartsWith(L.T("Копировать код {0}").Split('{')[0].Trim(), StringComparison.Ordinal) ? "\uE8C8"
+        : label == L.T("Показать ответ") ? "\uE8BD"
+        : label == L.T("Обновить") || label == L.T("Скачать") ? "\uE896"
+        : null;
 
     /// <summary>The line under the card runs down the time the notice stays.</summary>
     private void RunToastProgress()
