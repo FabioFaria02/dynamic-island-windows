@@ -12,9 +12,10 @@ namespace DynamicIsland.Services;
 /// </summary>
 public static class ClaudeHooks
 {
-    // PostToolUse only for the task list tools, in the background (async): Claude never waits for the island
-    private static readonly string[] Events = ["PermissionRequest", "Notification", "Stop", "PostToolUse"];
-    private const string PlanTools = "TaskCreate|TaskUpdate|TodoWrite";
+    // PostToolUse for every tool (its progress on the island) and UserPromptSubmit (it started working), both in the
+    // background (async): Claude never waits for the island
+    private static readonly string[] Events = ["PermissionRequest", "Notification", "Stop", "PostToolUse", "UserPromptSubmit"];
+    private const string PlanTools = "*";
     private const string Marker = "claude-hook.ps1";
 
     private static string SettingsPath => Path.Combine(
@@ -63,7 +64,7 @@ public static class ClaudeHooks
             }
             // hooks that run the script (up to 2.0.0) or another copy of Atoll: point them at this one; hooks set up
             // before 2.0 have no PostToolUse, so the island can't show Claude's plan: add it
-            if (claude && (InstalledCommand("Stop") != HookCommand("Stop") || !HasPlanHook())) { Install(); Log.Write("claude hooks: now " + HookCommand("<event>")); }
+            if (claude && (InstalledCommand("Stop") != HookCommand("Stop") || !HasPlanHook() || !HasActivityHook())) { Install(); Log.Write("claude hooks: now " + HookCommand("<event>")); }
             if (codex && CodexHooks.InstalledCommand() != HookCommand("Stop", codex: true)) { CodexHooks.Install(); Log.Write("codex hooks: now " + HookCommand("<event>", codex: true)); }
         }
         catch (Exception e) { Log.Write("claude hooks: refresh failed: " + e.Message); }
@@ -95,6 +96,7 @@ public static class ClaudeHooks
             };
             var entry = new JsonObject();
             if (evt == "PostToolUse") { entry["matcher"] = PlanTools; hook["async"] = true; }
+            if (evt == "UserPromptSubmit") hook["async"] = true;
             entry["hooks"] = new JsonArray { hook };
             list.Add(entry);
         }
@@ -171,6 +173,17 @@ public static class ClaudeHooks
         }
         await stdout;
         return (p.ExitCode, (await stderr).Trim(), bash != null ? "Git Bash" : "cmd");
+    }
+
+    /// <summary>Hooks from before the progress island: no UserPromptSubmit, PostToolUse only for the task list.</summary>
+    private static bool HasActivityHook()
+    {
+        try
+        {
+            if (Load()["hooks"] is not JsonObject h || !IsOurs(h["UserPromptSubmit"]?.ToJsonString())) return false;
+            return h["PostToolUse"] is JsonArray list && list.Any(e => e?["matcher"]?.GetValue<string>() == PlanTools && IsOurs(e.ToJsonString()));
+        }
+        catch (Exception e) { Log.Write("claude hooks: read: " + e.Message); return true; }
     }
 
     private static bool HasPlanHook()

@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -79,6 +79,8 @@ public sealed class ClaudeBridge
     public event Action<ClaudePlan.Snapshot>? PlanChanged;
     /// <summary>A real call from an agent's hook arrived: "Claude Code" or "Codex" (background thread).</summary>
     public event Action<string>? EventArrived;
+    /// <summary>What an agent is doing: (agent, project, "start" | "tool" | "stop", a short description).</summary>
+    public event Action<string, string, string, string?>? Activity;
     /// <summary>The check from Settings came through the installed hook: its nonce (background thread).</summary>
     public event Action<string>? CheckArrived;
     private readonly ClaudePlan _plan = new();
@@ -176,15 +178,19 @@ public sealed class ClaudeBridge
                 case "/notify":
                 {
                     var evt = json["hook_event_name"]?.GetValue<string>() ?? "";
-                    if (evt == "PostToolUse")
+                    if (evt == "UserPromptSubmit")
+                        Activity?.Invoke(agent, project, "start", null);
+                    else if (evt == "PostToolUse")
                     {
                         ClaudePlan.Snapshot? plan;
                         lock (_plan) plan = _plan.Apply(json, project);
                         if (plan != null) PlanChanged?.Invoke(plan);
+                        Activity?.Invoke(agent, project, "tool", Doing(json["tool_name"]?.GetValue<string>(), json["tool_input"]));
                     }
                     else if (evt == "Stop")
                     {
                         var last = json["last_assistant_message"]?.GetValue<string>() ?? "";
+                        Activity?.Invoke(agent, project, "stop", null);
                         Notified?.Invoke(new Notice("stop", agent == "Codex" ? L.T("Codex закончил") : L.T("Claude Code закончил"), last, project, agent));
                     }
                     else
@@ -228,5 +234,26 @@ public sealed class ClaudeBridge
         var desc = Get("description");
         if (!string.IsNullOrWhiteSpace(desc) && desc != text) text = desc + "\n" + text;
         return text.Length > 600 ? text[..600] + "…" : text;
+    }
+
+    /// <summary>A tool use in a few words: "Editing MainWindow.cs", "Running dotnet build".</summary>
+    internal static string Doing(string? tool, JsonNode? input)
+    {
+        string? Str(string key) => input?[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+        string? file = Str("file_path") ?? Str("notebook_path") ?? Str("path");
+        string name = file != null ? Path.GetFileName(file.TrimEnd('\\', '/')) : "";
+        string Short(string? s, int n) => s == null ? "" : (s = s.Replace('\n', ' ').Trim()).Length > n ? s[..n] + "…" : s;
+        return tool switch
+        {
+            "Edit" or "MultiEdit" or "Write" or "NotebookEdit" => L.T("Правит") + " " + name,
+            "Read" => L.T("Читает") + " " + name,
+            "Bash" or "PowerShell" => L.T("Выполняет") + " " + Short(Str("command"), 28),
+            "Grep" or "Glob" => L.T("Ищет") + " " + Short(Str("pattern"), 24),
+            "WebFetch" or "WebSearch" => L.T("Ищет в интернете"),
+            "Task" or "Agent" => L.T("Запускает помощника"),
+            "TaskCreate" or "TaskUpdate" or "TodoWrite" => L.T("Обновляет план"),
+            null or "" => L.T("работает"),
+            _ => tool,
+        };
     }
 }

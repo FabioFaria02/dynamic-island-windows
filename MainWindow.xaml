@@ -206,6 +206,9 @@
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <!-- a program's own icon, on a soft tile so see-through icons (WhatsApp…) still read -->
                 <Image x:Name="ToastLogo" Margin="6" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <!-- Claude Code finished: its little character, moving -->
+                <v:CharacterView x:Name="ToastBuddy" Kind="clawd" Visibility="Collapsed" IsHitTestVisible="False"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Grid>
             </Border>
             <StackPanel Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center">
@@ -217,10 +220,10 @@
                          FontFamily="Segoe UI Variable Text, Segoe UI, Segoe UI Emoji, Segoe UI Symbol"/>
             </StackPanel>
             <Button x:Name="ToastClose" Grid.Column="2" Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="9"
-                    Content="&#xE711;" VerticalAlignment="Top" Margin="0,-2,-4,0" Click="ToastClose_Click"
+                    Content="&#xE711;" VerticalAlignment="Center" Margin="4,0,-2,0" Click="ToastClose_Click"
                     ToolTip="Закрыть" Visibility="Collapsed"/>
-            <WrapPanel x:Name="ToastActions" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="12,8,0,0"
-                       Visibility="Collapsed"/>
+            <WrapPanel x:Name="ToastActions" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,10,0,0"
+                       HorizontalAlignment="Center" Visibility="Collapsed"/>
             <Border x:Name="ToastTrack" Grid.Row="2" Grid.ColumnSpan="3" Height="2" CornerRadius="1" Margin="2,10,2,0"
                     Background="{DynamicResource TrackBg}" Visibility="Collapsed">
               <Border Background="{DynamicResource Fg2}" CornerRadius="1" RenderTransformOrigin="0,0.5">
@@ -332,6 +335,9 @@
             </Button>
             <TextBlock x:Name="ExpandedTime" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
             <RadioButton x:Name="TabSettings" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Настройки" Tag="&#xE713;" Checked="Tab_Checked"/>
+            <!-- line mode on / off at once (Ctrl+Alt+L): lit when on -->
+            <Button x:Name="LineModeButton" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="13" Content="&#xE738;"
+                    ToolTip="Режим линии (Ctrl+Alt+L)" Click="LineModeButton_Click"/>
             <Button Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE70E;"
                     ToolTip="Спрятать (или смахните вверх)" Click="HideIsland_Click"/>
           </StackPanel>
@@ -913,11 +919,12 @@
                       <ColumnDefinition Width="*"/>
                       <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="IcsBox" Style="{StaticResource SoftBox}" Height="30"/>
-                    <Button Grid.Column="1" Style="{StaticResource ToolChip}" Content="Подключить" Margin="8,0,0,0" Click="IcsApply_Click"/>
+                    <TextBox x:Name="IcsBox" Style="{StaticResource SoftBox}" MinHeight="30" MaxHeight="96" AcceptsReturn="True"
+                             TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+                    <Button Grid.Column="1" Style="{StaticResource ToolChip}" Content="Подключить" Margin="8,0,0,0" VerticalAlignment="Top" Click="IcsApply_Click"/>
                   </Grid>
                   <TextBlock x:Name="IcsStatus" Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"
-                             Text="Google Календарь → Настройки календаря → «Секретный адрес в формате iCal»."/>
+                             Text="Можно несколько календарей — по ссылке на строку. Google: настройки календаря → «Секретный адрес в формате iCal» (и для календарей, которыми с вами поделились, если вам разрешено управлять доступом; иначе ссылку даёт владелец). Outlook: Настройки → Календарь → Общие календари → Опубликовать (ICS)."/>
                 </StackPanel>
               </Border>
             </StackPanel>
@@ -933,6 +940,13 @@
                   </DockPanel>
                   <UniformGrid x:Name="ControlTiles" Columns="6" Margin="0,12,0,0"/>
                   <WrapPanel x:Name="PowerButtons" Margin="0,10,0,0"/>
+                </StackPanel>
+              </Border>
+              <!-- Bluetooth devices and their batteries, as Windows reports them -->
+              <Border x:Name="BtTile" Style="{StaticResource Tile}" Margin="0,0,0,10" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource Caption}" Text="УСТРОЙСТВА BLUETOOTH"/>
+                  <StackPanel x:Name="BtRows" Margin="0,8,0,0"/>
                 </StackPanel>
               </Border>
               <Border x:Name="MixerTile" Style="{StaticResource Tile}" Margin="0,0,0,10" Visibility="Collapsed">
@@ -1457,34 +1471,6 @@
                       </StackPanel>
                     </DockPanel>
                     <CheckBox x:Name="KaraokeSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Слова песни прямо в острове (караоке)"/>
-                    <CheckBox x:Name="NotifySwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Сообщения Telegram, Discord, Viber… на острове"/>
-                    <CheckBox x:Name="NotifyAllSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уведомления всех приложений, не только мессенджеров"/>
-                    <TextBlock x:Name="NotifyHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,8" Visibility="Collapsed"/>
-                    <DockPanel Margin="0,2,0,8">
-                      <TextBlock Text="Время уведомления" FontSize="12.5" VerticalAlignment="Center"/>
-                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
-                        <StackPanel x:Name="NotifyTimeChips" Orientation="Horizontal">
-                          <RadioButton x:Name="NotifyTime3" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="3 s" Checked="NotifyTime_Checked" Tag="3"/>
-                          <RadioButton x:Name="NotifyTime6" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="6 s" Checked="NotifyTime_Checked" Tag="6"/>
-                          <RadioButton x:Name="NotifyTime10" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="10 s" Checked="NotifyTime_Checked" Tag="10"/>
-                          <RadioButton x:Name="NotifyTime15" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="15 s" Checked="NotifyTime_Checked" Tag="15"/>
-                        </StackPanel>
-                      </Border>
-                    </DockPanel>
-                    <DockPanel Margin="0,0,0,6">
-                      <TextBlock Text="Только от этих приложений" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                      <TextBox x:Name="NotifyOnlyBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="NotifyFilter_LostFocus"/>
-                    </DockPanel>
-                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                               Text="Через запятую: WhatsApp, Telegram. Пусто — от всех. Остальные только увеличивают счётчик."/>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                      <TextBlock Text="Тихие часы с" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                      <TextBox x:Name="QuietFromBox" Style="{StaticResource SoftBox}" Width="64" Height="30" LostFocus="NotifyFilter_LostFocus"/>
-                      <TextBlock Text="до" FontSize="12.5" VerticalAlignment="Center" Margin="8,0,8,0"/>
-                      <TextBox x:Name="QuietToBox" Style="{StaticResource SoftBox}" Width="64" Height="30" LostFocus="NotifyFilter_LostFocus"/>
-                    </StackPanel>
-                    <TextBlock x:Name="QuietHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" Text="Например 22:00 и 08:00. Пусто — выключено."/>
-                    <CheckBox x:Name="BtBatterySwitch" Style="{StaticResource Switch}" Click="BtBattery_Click" Content="Устройства Bluetooth: подключение и заряд"/>
                     <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Click="Autostart_Click" Content="Запускать вместе с Windows"/>
                     <CheckBox x:Name="CleanDesktopSwitch" Style="{StaticResource Switch}" Click="CleanDesktopSwitch_Click"
                               Content="Чистый рабочий стол: прятать значки"/>
@@ -1554,8 +1540,72 @@
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <CheckBox x:Name="HomeBusSwitch" Style="{StaticResource Switch}" Click="HomeBus_Click" Content="Автобусы на вкладке «Главная» острова"/>
+                    <DockPanel Margin="0,4,0,6">
+                      <TextBlock Text="Сколько автобусов" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="HomeBusCountChips" Orientation="Horizontal">
+                          <RadioButton x:Name="HomeBusCount2" Style="{StaticResource Segment}" GroupName="HomeBusCount" Content="2" Checked="HomeBusCount_Checked" Tag="2"/>
+                          <RadioButton x:Name="HomeBusCount4" Style="{StaticResource Segment}" GroupName="HomeBusCount" Content="4" Checked="HomeBusCount_Checked" Tag="4"/>
+                          <RadioButton x:Name="HomeBusCount6" Style="{StaticResource Segment}" GroupName="HomeBusCount" Content="6" Checked="HomeBusCount_Checked" Tag="6"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Вид" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="HomeBusStyleChips" Orientation="Horizontal">
+                          <RadioButton x:Name="HomeBusStyleCards" Style="{StaticResource Segment}" GroupName="HomeBusStyle" Content="Карточки" Checked="HomeBusStyle_Checked" Tag="cards"/>
+                          <RadioButton x:Name="HomeBusStyleCompact" Style="{StaticResource Segment}" GroupName="HomeBusStyle" Content="Компактно" Checked="HomeBusStyle_Checked" Tag="compact"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
                     <Button Style="{StaticResource AccentPill}" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="14,7"
                             Click="AddBusWidget_Click" Content="Добавить виджет на рабочий стол"/>
+                  </StackPanel>
+                </Border>
+                  </StackPanel>
+                  <StackPanel Tag="Уведомления|&#xEA8F;" Visibility="Collapsed">
+                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
+                  <StackPanel>
+                    <CheckBox x:Name="NotifySwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Сообщения Telegram, Discord, Viber… на острове"/>
+                    <CheckBox x:Name="NotifyAllSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уведомления всех приложений, не только мессенджеров"/>
+                    <TextBlock x:Name="NotifyHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,8" Visibility="Collapsed"/>
+                    <DockPanel Margin="0,2,0,8">
+                      <TextBlock Text="Время уведомления" FontSize="12.5" VerticalAlignment="Center"/>
+                      <Border Background="{DynamicResource TileBg}" CornerRadius="13" Padding="2" HorizontalAlignment="Right">
+                        <StackPanel x:Name="NotifyTimeChips" Orientation="Horizontal">
+                          <RadioButton x:Name="NotifyTime3" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="3 s" Checked="NotifyTime_Checked" Tag="3"/>
+                          <RadioButton x:Name="NotifyTime6" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="6 s" Checked="NotifyTime_Checked" Tag="6"/>
+                          <RadioButton x:Name="NotifyTime10" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="10 s" Checked="NotifyTime_Checked" Tag="10"/>
+                          <RadioButton x:Name="NotifyTime15" Style="{StaticResource Segment}" GroupName="NotifyTime" Content="15 s" Checked="NotifyTime_Checked" Tag="15"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,6">
+                      <TextBlock Text="Только от этих приложений" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                      <TextBox x:Name="NotifyOnlyBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="NotifyFilter_LostFocus"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Через запятую: WhatsApp, Telegram. Пусто — от всех. Остальные только увеличивают счётчик."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                      <TextBlock Text="Тихие часы с" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                      <TextBox x:Name="QuietFromBox" Style="{StaticResource SoftBox}" Width="64" Height="30" LostFocus="NotifyFilter_LostFocus"/>
+                      <TextBlock Text="до" FontSize="12.5" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                      <TextBox x:Name="QuietToBox" Style="{StaticResource SoftBox}" Width="64" Height="30" LostFocus="NotifyFilter_LostFocus"/>
+                    </StackPanel>
+                    <TextBlock x:Name="QuietHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" Text="Например 22:00 и 08:00. Пусто — выключено."/>
+                    <CheckBox x:Name="BtBatterySwitch" Style="{StaticResource Switch}" Click="BtBattery_Click" Content="Устройства Bluetooth: подключение и заряд"/>
+                  </StackPanel>
+                </Border>
+                  </StackPanel>
+                  <StackPanel Tag="Боковая панель|&#xE8A0;" Visibility="Collapsed">
+                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Text="РЯДОМ С ОСТРОВОМ"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,10"
+                               Text="Маленькая панель рядом со свёрнутым островом. Добавьте, что в ней показывать, и в каком порядке; она становится шире или уже по содержимому и не показывается, когда сказать нечего."/>
+                    <StackPanel x:Name="SideItemsList" Margin="0,0,0,8"/>
+                    <WrapPanel x:Name="SideItemsAdd"/>
                   </StackPanel>
                 </Border>
                   </StackPanel>

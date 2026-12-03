@@ -17,7 +17,8 @@ namespace DynamicIsland.Views;
 /// </summary>
 public sealed class NotificationStack : StackPanel
 {
-    public sealed record Item(string Glyph, Brush? Badge, string Title, string? Body, DateTime At, Action? Open);
+    /// <param name="App">The program it came from: a newer notice from the same program takes its card (with the count).</param>
+    public sealed record Item(string Glyph, Brush? Badge, string Title, string? Body, DateTime At, Action? Open, string? App = null, int Count = 1);
 
     // notification-stack.tsx
     private const double Peek = 10, Gap = 8, FallbackHeight = 72;
@@ -88,6 +89,13 @@ public sealed class NotificationStack : StackPanel
     public event Action<Item>? Dismissed;
 
     public int Count => _cards.Count(c => !c.Leaving);
+
+    /// <summary>
+    /// Fanned out, the list is never taller than this: with many notifications the island grew past the top of the
+    /// screen. The rest scrolls with the mouse wheel.
+    /// </summary>
+    public double MaxOpenHeight { get; set; } = 300;
+    private double _scroll;
     public bool Expanded => (_hovered || _pinned) && Count > 1;
 
     public NotificationStack()
@@ -115,12 +123,28 @@ public sealed class NotificationStack : StackPanel
         Background = Brushes.Transparent;
         Visibility = Visibility.Collapsed;
         MouseEnter += (_, _) => { _hovered = true; Relayout(); };
+        // the wheel over the notifications is theirs: it scrolls the open list (or opens a folded one), it never
+        // switches the island's page
+        PreviewMouseWheel += (_, e) =>
+        {
+            if (Count == 0) return;
+            e.Handled = true;
+            if (!Expanded) { if (Count > 1) { _pinned = true; Relayout(); } return; }
+            _scroll -= e.Delta * 0.45;
+            Relayout(animate: false);
+        };
         MouseLeave += (_, _) => { if (_drag != null) return; _hovered = false; Relayout(); };
     }
 
     /// <summary>A new notification goes on top (the oldest falls off past <see cref="MaxCards"/>).</summary>
     public void Add(Item item)
     {
+        // one card per program: the newest message takes the older one's place, and counts it
+        if (item.App != null && _cards.FirstOrDefault(c => !c.Leaving && c.Item.App == item.App) is { } same)
+        {
+            item = item with { Count = same.Item.Count + 1 };
+            Remove(same, report: false);
+        }
         var card = MakeCard(item);
         _cards.Insert(0, card);
         _list.Children.Add(card.Root);
@@ -187,7 +211,9 @@ public sealed class NotificationStack : StackPanel
         else { icon.SetResourceReference(Border.BackgroundProperty, "ChipBg"); glyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg"); }
         icon.Child = glyph;
 
-        var title = new TextBlock { Text = item.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        bool grouped = item.Count > 1 && item.App != null;
+        var title = new TextBlock { Text = grouped ? L.F("{0} · сообщений: {1}", item.App!, item.Count) : item.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        if (grouped) item = item with { Body = string.IsNullOrWhiteSpace(item.Body) ? item.Title : item.Title + ": " + item.Body };
         var time = new TextBlock { Text = Ago(item.At), FontSize = 11, Margin = new Thickness(8, 1, 0, 0) };
         time.SetResourceReference(TextBlock.ForegroundProperty, "Fg3");
         var top = new DockPanel { LastChildFill = true };
@@ -261,12 +287,17 @@ public sealed class NotificationStack : StackPanel
         double front = laid.Count > 0 ? HeightOf(laid[0]) : 0;
         double height = open ? laid.Sum(HeightOf) + Math.Max(laid.Count - 1, 0) * Gap
                              : front + Math.Min(Math.Max(laid.Count - 1, 0), VisibleBehind) * Peek;
+        // fanned out past the cap: a window onto the list, scrolled by the wheel
+        double total = height;
+        if (open && total > MaxOpenHeight) { _scroll = Math.Clamp(_scroll, 0, total - MaxOpenHeight); height = MaxOpenHeight; }
+        else _scroll = 0;
+        _list.Clip = open && total > MaxOpenHeight ? new RectangleGeometry(new Rect(-4000, 0, 8000, height)) : null;
         double running = 0;
         for (int i = 0; i < laid.Count; i++)
         {
             var c = laid[i];
             double scale = open ? 1 : 1 - i * 0.05;
-            double y = open ? running : front + i * Peek - HeightOf(c) * scale;
+            double y = open ? running - _scroll : front + i * Peek - HeightOf(c) * scale;
             running += HeightOf(c) + Gap;
             bool hidden = !open && i > VisibleBehind;
             bool fresh = c.Y.Start < 0 && c.O.To == 0 && c.O.Now == 0;

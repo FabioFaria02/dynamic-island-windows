@@ -218,6 +218,11 @@ public sealed class Settings
     public bool BluetoothBattery { get; set; } = true;
     /// <summary>The next buses on the island's Home tab (when a stop is set).</summary>
     public bool HomeBus { get; set; } = true;
+    /// <summary>The side bar's parts, in order: "bus", "bus:CODE", "claude", "weather", "bt".</summary>
+    public List<string> SideItems { get; set; } = ["bus", "claude"];
+    /// <summary>How many buses the Home card shows, and as small cards ("cards") or one slim row ("compact").</summary>
+    public int HomeBusCount { get; set; } = 4;
+    public string HomeBusStyle { get; set; } = "cards";
     /// <summary>Line mode: how long the island stays after the cursor leaves it, in seconds.</summary>
     public int LineLeaveSeconds { get; set; } = 1;
     /// <summary>Header: "hover" = page dots that turn into icons under the cursor, "always" = icons.</summary>

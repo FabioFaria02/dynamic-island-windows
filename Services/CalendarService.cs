@@ -42,19 +42,35 @@ public sealed partial class CalendarService
 
     public async Task RefreshAsync(bool force = false)
     {
-        var url = Settings.Current.CalendarIcs.Trim();
-        if (url.Length == 0) { _ics = []; Error = null; return; }
+        var urls = Links(Settings.Current.CalendarIcs);
+        if (urls.Count == 0) { _ics = []; Error = null; return; }
         if (!force && DateTime.Now - _icsLoaded < TimeSpan.FromMinutes(15)) return;
-        try
+        // every calendar on its own: one that fails doesn't take the others with it
+        var all = new List<Event>();
+        var errors = new List<string>();
+        foreach (var link in urls)
         {
-            if (url.StartsWith("webcal://", StringComparison.OrdinalIgnoreCase)) url = "https://" + url[9..];
-            var text = await Http.GetStringAsync(url);
-            _ics = Parse(text, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(14));
-            _icsLoaded = DateTime.Now;
-            Error = null;
+            try
+            {
+                var url = link.StartsWith("webcal://", StringComparison.OrdinalIgnoreCase) ? "https://" + link[9..] : link;
+                var text = await Http.GetStringAsync(url);
+                all.AddRange(Parse(text, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(14)));
+            }
+            catch (Exception e) { errors.Add((urls.Count > 1 ? $"#{urls.IndexOf(link) + 1}: " : "") + e.Message); }
         }
-        catch (Exception e) { Error = e.Message; }
+        // the same event in two calendars (an invitation) shows once
+        _ics = all.GroupBy(e => (e.Title, e.Start)).Select(g => g.First()).OrderBy(e => e.Start).ToList();
+        _icsLoaded = DateTime.Now;
+        Error = errors.Count > 0 ? string.Join("; ", errors) : null;
     }
+
+    /// <summary>The calendar links in the setting: one per line (or separated by spaces), web addresses only.</summary>
+    public static List<string> Links(string? text) =>
+        (text ?? "").Split(['\n', '\r', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(l => l.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || l.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                        || l.StartsWith("webcal://", StringComparison.OrdinalIgnoreCase))
+            .Distinct()
+            .ToList();
 
     public List<Event> Upcoming(int days = 7)
     {

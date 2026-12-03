@@ -84,3 +84,28 @@ public class PortugueseReminderTests
         Assert.InRange((soon - DateTime.Now).TotalMinutes, 9.5, 10.5);
     }
 }
+
+public class CalendarLinksTests
+{
+    [Fact]
+    public void OneLinkPerLineOrSpaceWebAddressesOnly()
+    {
+        var links = CalendarService.Links("https://a.example/x.ics\r\n  webcal://b.example/y.ics  nonsense\nhttps://a.example/x.ics");
+        Assert.Equal(["https://a.example/x.ics", "webcal://b.example/y.ics"], links);
+        Assert.Empty(CalendarService.Links(""));
+    }
+}
+
+public class ClaudeDoingTests
+{
+    [Fact]
+    public void ToolUsesInAFewWords()
+    {
+        var edit = System.Text.Json.Nodes.JsonNode.Parse("""{"file_path":"C:\\src\\MainWindow.cs"}""");
+        Assert.EndsWith("MainWindow.cs", ClaudeBridge.Doing("Edit", edit));
+        var bash = System.Text.Json.Nodes.JsonNode.Parse("""{"command":"dotnet build DynamicIsland.csproj -c Release -p:Whatever=true"}""");
+        Assert.Contains("dotnet build", ClaudeBridge.Doing("Bash", bash));
+        Assert.True(ClaudeBridge.Doing("Bash", bash).Length < 50);
+        Assert.Equal("SomeNewTool", ClaudeBridge.Doing("SomeNewTool", null));
+    }
+}

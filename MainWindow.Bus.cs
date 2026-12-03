@@ -125,63 +125,7 @@ public partial class MainWindow
         if (_busAlerted.Count > 300) _busAlerted.Clear();
     }
 
-    // ================================================================ the second island
-
-    private Border? _busPill;
-    private StackPanel? _busPillRow;
-    private bool _busPillShown;
-    private string _busPillKey = "";
-
-    /// <summary>Every 250 ms (from UpdateLive): the little bus island beside the folded pill.</summary>
-    private void UpdateBusPill()
-    {
-        var next = _settings.StcpPlace == "side" && BusActive ? BusesNow().Take(2).ToList() : [];
-        bool want = next.Count > 0 && next[0].Min <= Math.Max(1, _settings.StcpShowMinutes) && SideRoom;
-        // it waits for the main island to land (grown out of the line, dropped in) before it comes
-        if (want && !_busPillShown && !(_w.IsSettled && _h.IsSettled)) return;
-        if (!want)
-        {
-            if (_busPillShown) FadeSide(_busPill!, false, ref _busPillShown);
-            return;
-        }
-        EnsureBusPill();
-        var key = string.Join("|", next.Select(x => x.B.A.TripId + ":" + x.Min));
-        if (key != _busPillKey)
-        {
-            _busPillKey = key;
-            _busPillRow!.Children.Clear();
-            for (int i = 0; i < next.Count; i++)
-            {
-                if (i > 0 && next[i].Min > _settings.StcpShowMinutes) break;
-                var (b, min) = next[i];
-                if (i > 0) _busPillRow.Children.Add(new Border { Width = 1, Height = 14, Margin = new Thickness(8, 0, 8, 0), Background = (Brush)FindResource("TrackBg") });
-                var badge = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 1, 6, 1), Background = RouteBrush(b.A), VerticalAlignment = VerticalAlignment.Center };
-                badge.Child = new TextBlock { Text = b.A.Line, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
-                var when = new TextBlock { Text = MinText(min), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-                if (b.A.Delayed) when.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x0A));
-                else when.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
-                _busPillRow.Children.Add(badge);
-                _busPillRow.Children.Add(when);
-            }
-            _busPill!.ToolTip = string.Join("\n", next.Select(x => $"{x.B.A.Line} → {x.B.A.Headsign} · {MinText(x.Min)} ({x.B.Stop})"));
-            _busPill.Tag = null;   // its width changed: measure again
-        }
-        if (!PlaceSide(_busPill!, SideTaken, _busPillShown)) { if (_busPillShown) FadeSide(_busPill!, false, ref _busPillShown); return; }
-        if (!_busPillShown) FadeSide(_busPill!, true, ref _busPillShown);
-    }
-
-    private void EnsureBusPill()
-    {
-        if (_busPill != null) return;
-        var icon = new TextBlock { Text = "\uE806", FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 13, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        icon.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
-        _busPillRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(icon);
-        row.Children.Add(_busPillRow);
-        _busPill = SideShell(row);
-        _busPill.MouseLeftButtonUp += (_, e) => { if (!e.Handled) OpenTab(TabHome); };
-    }
+    // ================================================================ the second island (MainWindow.SideBar.cs)
 
     /// <summary>The quick switch (island menu, Home card, Alt+Space "autocarro"): the second island on or off.</summary>
     private void ToggleBusSide()
@@ -216,7 +160,10 @@ public partial class MainWindow
         HomeBusStop.Text = picks.Count == 1
             ? (_busStops.TryGetValue(picks[0].Stop.Trim().ToUpperInvariant(), out var s) ? s.Name : picks[0].Stop)
             : L.F("{0} остановки", picks.Count);
-        var next = BusesNow().Take(6).ToList();
+        bool compact = _settings.HomeBusStyle == "compact";
+        var next = BusesNow().Take(Math.Clamp(_settings.HomeBusCount, 1, 8)).ToList();
+        HomeBus.Padding = compact ? new Thickness(12, 7, 12, 7) : new Thickness(12, 10, 12, 10);
+        HomeBusList.Margin = new Thickness(0, compact ? 3 : 6, 0, 0);
         HomeBusList.Children.Clear();
         if (next.Count == 0)
         {
@@ -224,7 +171,36 @@ public partial class MainWindow
             return;
         }
         int i = 0;
-        foreach (var (b, min) in next) HomeBusList.Children.Add(BusCard(b, min, picks.Count > 1, i++));
+        foreach (var (b, min) in next) HomeBusList.Children.Add(compact ? BusChip(b, min) : BusCard(b, min, picks.Count > 1, i++));
+    }
+
+    /// <summary>The slim look: the line in its colour and the minutes, in one row.</summary>
+    private FrameworkElement BusChip(BusSeen b, int min)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 10, 2) };
+        var line = new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(6, 1, 6, 1), Background = RouteBrush(b.A), VerticalAlignment = VerticalAlignment.Center };
+        line.Child = new TextBlock { Text = b.A.Line, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
+        var when = new TextBlock { Text = MinText(min), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        if (b.A.Delayed) when.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x0A)); else when.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+        row.Children.Add(line); row.Children.Add(when);
+        row.ToolTip = $"{b.A.Line} → {b.A.Headsign} · {b.Stop}";
+        return row;
+    }
+
+    private void HomeBusCount_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_settingsLoading || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int n)) return;
+        _settings.HomeBusCount = n;
+        _settings.Save();
+        RefreshHomeBus();
+    }
+
+    private void HomeBusStyle_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_settingsLoading || sender is not RadioButton { Tag: string tag }) return;
+        _settings.HomeBusStyle = tag;
+        _settings.Save();
+        RefreshHomeBus();
     }
 
     /// <summary>One bus: the line in its colour, the minutes large, where it goes (and from which stop) small.</summary>
@@ -356,6 +332,8 @@ public partial class MainWindow
         foreach (RadioButton chip in StcpPlaceChips.Children) chip.IsChecked = (string)chip.Tag == _settings.StcpPlace;
         foreach (RadioButton chip in StcpWhenChips.Children) chip.IsChecked = (string)chip.Tag == _settings.StcpShowWhen;
         HomeBusSwitch.IsChecked = _settings.HomeBus;
+        foreach (RadioButton chip in HomeBusCountChips.Children) chip.IsChecked = (string)chip.Tag == NearestStep(_settings.HomeBusCount, [2, 4, 6]).ToString();
+        foreach (RadioButton chip in HomeBusStyleChips.Children) chip.IsChecked = (string)chip.Tag == _settings.HomeBusStyle;
         RefreshBusStatus();
         RefreshHomeBus();
     }

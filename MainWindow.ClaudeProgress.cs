@@ -14,11 +14,24 @@ public partial class MainWindow
 {
     private ClaudePlan.Snapshot? _claudePlanNow;
     private DateTime? _claudeDoneAt;
-    private Border? _claudePill;
-    private Path? _claudeRing;
-    private TextBlock? _claudeCount, _claudeDoing;
-    private bool _claudePillShown;
-    private string _claudePillKey = "";
+    // what Claude Code is doing without a task list: since when it works, its last tool, when it was last heard of
+    private DateTime? _claudeSince;
+    private DateTime _claudeHeard;
+    private string? _claudeTool, _claudeProject;
+
+    /// <summary>From the hooks: a prompt sent (it starts), a tool used, or it stopped.</summary>
+    private void OnClaudeActivity(string agent, string project, string kind, string? detail)
+    {
+        if (agent != "Claude Code") return;
+        _claudeHeard = DateTime.Now;
+        _claudeProject = project;
+        switch (kind)
+        {
+            case "start": _claudeSince = DateTime.Now; _claudeTool = null; _claudeDoneAt = null; break;
+            case "tool": _claudeSince ??= DateTime.Now; _claudeTool = detail; break;
+            case "stop": if (_claudeSince != null) _claudeDoneAt = DateTime.Now; _claudeSince = null; break;
+        }
+    }
 
     /// <summary>From ShowClaudePlan: the newest plan.</summary>
     private void TrackClaudePlan(ClaudePlan.Snapshot plan)
@@ -28,62 +41,36 @@ public partial class MainWindow
         _claudeDoneAt = done ? _claudeDoneAt ?? DateTime.Now : null;
     }
 
-    /// <summary>Every 250 ms (from UpdateLive).</summary>
-    private void UpdateClaudePill()
+    /// <summary>
+    /// What the side bar shows for Claude Code right now: its task list (done / all, what it does), or — without one —
+    /// how long it has been working and its last tool; a tick for a few seconds when it finished. Null: nothing.
+    /// </summary>
+    private (string Count, double Ring, string Doing, string Tip)? ClaudeState()
     {
         var plan = _claudePlanNow;
-        bool fresh = plan != null && plan.Tasks.Count > 0 && (DateTime.Now - plan.At).TotalMinutes < 30
-                     && (_claudeDoneAt == null || (DateTime.Now - _claudeDoneAt.Value).TotalSeconds < 20);
-        bool want = _settings.ClaudeProgress && fresh && SideRoom;
-        if (want && !_claudePillShown && !(_w.IsSettled && _h.IsSettled)) return;
-        if (!want)
+        bool planFresh = plan != null && plan.Tasks.Count > 0 && (DateTime.Now - plan.At).TotalMinutes < 30;
+        bool working = _claudeSince != null && (DateTime.Now - _claudeHeard).TotalMinutes < 4;
+        bool justDone = _claudeDoneAt != null && (DateTime.Now - _claudeDoneAt.Value).TotalSeconds < 8;
+        bool fresh = (planFresh && (_claudeDoneAt == null || justDone || working)) || working || justDone;
+        if (!_settings.ClaudeProgress || !fresh) return null;
+        if (planFresh)
         {
-            if (_claudePillShown) FadeSide(_claudePill!, false, ref _claudePillShown);
-            return;
-        }
-        EnsureClaudePill();
-        int total = plan!.Tasks.Count, done = plan.Tasks.Count(t => t.Status == ClaudePlan.Status.Completed);
-        var now = plan.Tasks.FirstOrDefault(t => t.Status == ClaudePlan.Status.InProgress);
-        string doing = _claudeDoneAt != null ? L.T("готово") : now == null ? L.T("думает…")
-            : Shorten(string.IsNullOrWhiteSpace(now.ActiveForm) ? now.Subject : now.ActiveForm!, 30);
-        var key = $"{done}/{total}|{doing}";
-        if (key != _claudePillKey)
-        {
-            _claudePillKey = key;
-            _claudeCount!.Text = $"{done}/{total}";
-            _claudeDoing!.Text = doing;
-            _claudeRing!.Data = done == 0 ? null : RingGeometry(18, 2.4, Math.Max(0.02, (double)done / total));
-            _claudePill!.ToolTip = string.Join("\n", plan.Tasks.Select(t => (t.Status switch
+            int total = plan!.Tasks.Count, done = plan.Tasks.Count(t => t.Status == ClaudePlan.Status.Completed);
+            var now = plan.Tasks.FirstOrDefault(t => t.Status == ClaudePlan.Status.InProgress);
+            string doing = justDone ? L.T("готово") : now != null ? Shorten(string.IsNullOrWhiteSpace(now.ActiveForm) ? now.Subject : now.ActiveForm!, 30)
+                         : _claudeTool ?? L.T("думает…");
+            var tip = string.Join("\n", plan.Tasks.Select(t => (t.Status switch
             {
                 ClaudePlan.Status.Completed => "✓ ",
                 ClaudePlan.Status.InProgress => "▸ ",
                 _ => "· ",
             }) + t.Subject));
-            _claudePill.Tag = null;
+            return ($"{done}/{total}", (double)done / total, doing, tip);
         }
-        double skip = SideTaken + SideWidth(_busPill, _busPillShown);
-        if (!PlaceSide(_claudePill!, skip, _claudePillShown)) { if (_claudePillShown) FadeSide(_claudePill!, false, ref _claudePillShown); return; }
-        if (!_claudePillShown) FadeSide(_claudePill!, true, ref _claudePillShown);
-    }
-
-    private void EnsureClaudePill()
-    {
-        if (_claudePill != null) return;
-        var orange = (Brush)FindResource("ClaudeOrange");
-        var track = new Ellipse { Width = 18, Height = 18, StrokeThickness = 2.4 };
-        track.SetResourceReference(Shape.StrokeProperty, "TrackBg");
-        _claudeRing = new Path { Stroke = orange, StrokeThickness = 2.4, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
-        var ring = new Grid { Width = 18, Height = 18, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        ring.Children.Add(track);
-        ring.Children.Add(_claudeRing);
-        _claudeCount = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        _claudeCount.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
-        _claudeDoing = new TextBlock { FontSize = 12, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
-        _claudeDoing.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(ring); row.Children.Add(_claudeCount); row.Children.Add(_claudeDoing);
-        _claudePill = SideShell(row);
-        _claudePill.MouseLeftButtonUp += (_, e) => { if (!e.Handled) OpenTab(TabHome); };
+        var len = DateTime.Now - (_claudeSince ?? DateTime.Now);
+        string count = justDone ? "✓" : len.TotalHours >= 1 ? len.ToString(@"h\:mm\:ss") : len.ToString(@"m\:ss");
+        return (count, justDone ? 1 : -1, justDone ? L.T("готово") : Shorten(_claudeTool ?? L.T("думает…"), 30),
+                "Claude Code" + (string.IsNullOrEmpty(_claudeProject) ? "" : " · " + _claudeProject));
     }
 
     private void ClaudeProgress_Click(object sender, RoutedEventArgs e)
