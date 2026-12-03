@@ -13,6 +13,16 @@ public partial class MainWindow
         WidgetsPage.Children.Clear();
         TextBlock Cap(string text) { var t = new TextBlock { Text = SentenceCase(text) }; t.Style = (Style)FindResource("Caption"); return t; }
 
+        // the main switch: every widget on the desktop off (and back, where they were)
+        var mainTile = new Border { Style = (Style)FindResource("Tile"), Margin = new Thickness(0, 0, 0, 10) };
+        var main = new CheckBox { Style = (Style)FindResource("Switch"), Content = L.T("Виджеты на рабочем столе"), IsChecked = !_settings.WidgetsHidden };
+        main.Click += (_, _) => { SetWidgetsHidden(main.IsChecked != true); RenderWidgetsPage(); };
+        var mainStack = new StackPanel();
+        mainStack.Children.Add(main);
+        mainStack.Children.Add(new TextBlock { Text = L.T("Выключите — все виджеты пропадут с рабочего стола; включите — вернутся на свои места."), Style = (Style)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, -2, 0, 0) });
+        mainTile.Child = mainStack;
+        WidgetsPage.Children.Add(mainTile);
+
         // the theme, with a row of switches under it
         var themeTile = new Border { Style = (Style)FindResource("Tile"), Margin = new Thickness(0, 0, 0, 10) };
         var ts = new StackPanel();

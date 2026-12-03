@@ -1266,5 +1266,7 @@
  "Компактно": "Compact",
  "Боковая панель": "Side bar",
  "РЯДОМ С ОСТРОВОМ": "BESIDE THE ISLAND",
- "Маленькая панель рядом со свёрнутым островом. Добавьте, что в ней показывать, и в каком порядке; она становится шире или уже по содержимому и не показывается, когда сказать нечего.": "A small bar beside the folded island. Add what it shows and in which order; it grows or shrinks with its content and doesn't show when it has nothing to say."
+ "Маленькая панель рядом со свёрнутым островом. Добавьте, что в ней показывать, и в каком порядке; она становится шире или уже по содержимому и не показывается, когда сказать нечего.": "A small bar beside the folded island. Add what it shows and in which order; it grows or shrinks with its content and doesn't show when it has nothing to say.",
+ "Выключите — все виджеты пропадут с рабочего стола; включите — вернутся на свои места.": "Switch off: every widget leaves the desktop; switch on: they come back where they were.",
+ "ещё {0}": "{0} more"
 }

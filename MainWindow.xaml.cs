@@ -3806,7 +3806,10 @@ public partial class MainWindow : Window
             {
                 var page = CurrentPage;
                 page.Measure(new Size(page.Width, double.PositiveInfinity));
-                return new Size(page.Width + 28, 10 + 32 + 10 + page.DesiredSize.Height + 14);
+                // never taller than the screen: a longer page scrolls inside (the widgets page went past the bottom)
+                double max = MaxPageHeight;
+                PagesScroll.MaxHeight = max;
+                return new Size(page.Width + 28, 10 + 32 + 10 + Math.Min(page.DesiredSize.Height, max) + 14);
             }
             case Mode.Toast:
             {
@@ -3832,6 +3835,22 @@ public partial class MainWindow : Window
             }
             default:
                 return PillSize(CompactWidth);
+        }
+    }
+
+    /// <summary>The tallest a page may be: the screen's working area, less the island's header and some air.</summary>
+    private double MaxPageHeight
+    {
+        get
+        {
+            double screen = SystemParameters.WorkArea.Height;
+            try
+            {
+                var s = Forms.Screen.FromHandle(_hwnd);
+                screen = s.WorkingArea.Height / Dpi;
+            }
+            catch { /* not shown yet: the main screen */ }
+            return Math.Max(240, screen / Math.Max(UiScale, 0.5) - (10 + 32 + 10 + 14) - IslandTopMargin - 40);
         }
     }
 
@@ -3983,6 +4002,7 @@ public partial class MainWindow : Window
             if (page != leaving) page.Visibility = Visibility.Collapsed;
         if (leaving != null) SlideAway(leaving, -slide * 0.6);
 
+        PagesScroll.ScrollToTop();
         Reveal(CurrentPage, Smooth ? 0.99 : 0.98, Smooth ? slide * 0.7 : slide, Smooth && leaving != null ? 40 : 0);
         UpdatePageDots();
         if (_mode == Mode.Expanded)
