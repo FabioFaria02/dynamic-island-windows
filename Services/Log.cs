@@ -26,15 +26,22 @@ public static class Log
     /// <summary>A secret (the Gemini key) that must never reach the log: it is cut out of every line.</summary>
     public static void Hide(string secret) => _secret = secret.Trim().Length >= 8 ? secret.Trim() : "";
 
+    private static readonly object WriteLock = new();
+
     public static void Write(string message)
     {
         try
         {
             var secret = _secret;
             if (secret.Length > 0) message = message.Replace(secret, "<key>");
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            if (File.Exists(FilePath) && new FileInfo(FilePath).Length > 512 * 1024) File.Delete(FilePath);
-            File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {message}{Environment.NewLine}");
+            // one writer at a time: two threads appending at once made one of them fail on the file being in use,
+            // and that line was silently lost
+            lock (WriteLock)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+                if (File.Exists(FilePath) && new FileInfo(FilePath).Length > 512 * 1024) File.Delete(FilePath);
+                File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {message}{Environment.NewLine}");
+            }
         }
         catch { /* the log itself never breaks the app */ }
     }
