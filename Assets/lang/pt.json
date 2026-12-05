@@ -1270,5 +1270,18 @@
  "Выключите — все виджеты пропадут с рабочего стола; включите — вернутся на свои места.": "Desligue: todos os widgets saem do ambiente de trabalho; ligue: voltam aos seus lugares.",
  "ещё {0}": "mais {0}",
  "контекст {0:0}%": "contexto {0:0}%",
- "~{0} мин": "~{0} min"
+ "~{0} мин": "~{0} min",
+ "Уведомления выключены": "Notificações desligadas",
+ "Уведомления выключены до {0:HH:mm}": "Notificações desligadas até às {0:HH:mm}",
+ "Включить уведомления": "Ligar notificações",
+ "Выключить уведомления": "Desligar notificações",
+ "на {0}": "durante {0}",
+ "пока не включу": "até eu voltar a ligar",
+ "{0}: без звука до {1:HH:mm} — включить": "{0}: silenciado até às {1:HH:mm} — reativar",
+ "Уведомления включены": "Notificações ligadas",
+ "Сообщения только увеличивают счётчик": "As mensagens só aumentam o contador",
+ "{0} без звука": "{0} silenciado",
+ "на {0} · до {1:HH:mm}": "durante {0} · até às {1:HH:mm}",
+ "Без звука: {0}": "Silenciar {0}",
+ "Некоторые приложения без звука": "Algumas apps estão silenciadas"
 }

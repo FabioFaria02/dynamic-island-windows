@@ -81,6 +81,16 @@ public partial class MainWindow
                 ToastActions.Children.Add(b);
             }
         }
+        // a program's message: a bell to silence that program for a while
+        if (app != null && app is not ("Claude Code" or "Codex" or "STCP" or "Bluetooth") && !app.StartsWith("STCP"))
+        {
+            var bell = new Button { Style = (Style)FindResource("IconButton"), Width = 30, Height = 30, FontSize = 12, Content = "\uE7ED",
+                                    ToolTip = L.F("Без звука: {0}", app), Margin = new Thickness(2, 0, 2, 0) };
+            bell.SetResourceReference(BackgroundProperty, "ChipBg");
+            var name = app;
+            bell.Click += (_, e) => { e.Handled = true; OpenMuteAppMenu(bell, name); };
+            ToastIconActions.Children.Add(bell);
+        }
         ToastActions.Visibility = ToastActions.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ToastIconActions.Margin = new Thickness(4, 0, rich ? 30 : 0, 0);
     }

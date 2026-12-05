@@ -993,3 +993,16 @@ Ctrl+Alt+L — переключить	Ctrl+Alt+L to switch	Ctrl+Alt+L — пер
 ещё {0}	{0} more	ще {0}	{0} más	{0} weitere	mais {0}	还有 {0} 条
 контекст {0:0}%	context {0:0}%	контекст {0:0}%	contexto {0:0}%	Kontext {0:0}%	contexto {0:0}%	上下文 {0:0}%
 ~{0} мин	~{0} min	~{0} хв	~{0} min	~{0} Min.	~{0} min	约 {0} 分钟
+Уведомления выключены	Notifications off	Сповіщення вимкнено	Notificaciones desactivadas	Benachrichtigungen aus	Notificações desligadas	通知已关闭
+Уведомления выключены до {0:HH:mm}	Notifications off until {0:HH:mm}	Сповіщення вимкнено до {0:HH:mm}	Notificaciones desactivadas hasta las {0:HH:mm}	Benachrichtigungen aus bis {0:HH:mm}	Notificações desligadas até às {0:HH:mm}	通知已关闭至 {0:HH:mm}
+Включить уведомления	Turn notifications on	Увімкнути сповіщення	Activar notificaciones	Benachrichtigungen einschalten	Ligar notificações	开启通知
+Выключить уведомления	Turn notifications off	Вимкнути сповіщення	Desactivar notificaciones	Benachrichtigungen ausschalten	Desligar notificações	关闭通知
+на {0}	for {0}	на {0}	durante {0}	für {0}	durante {0}	{0}
+пока не включу	until I turn them on	доки не увімкну	hasta que las active	bis ich sie einschalte	até eu voltar a ligar	直到我开启
+{0}: без звука до {1:HH:mm} — включить	{0}: silent until {1:HH:mm} — unmute	{0}: без звуку до {1:HH:mm} — увімкнути	{0}: silenciado hasta las {1:HH:mm} — reactivar	{0}: stumm bis {1:HH:mm} – wieder an	{0}: silenciado até às {1:HH:mm} — reativar	{0}：静音至 {1:HH:mm} — 取消静音
+Уведомления включены	Notifications on	Сповіщення увімкнено	Notificaciones activadas	Benachrichtigungen an	Notificações ligadas	通知已开启
+Сообщения только увеличивают счётчик	Messages only add to the count	Повідомлення лише збільшують лічильник	Los mensajes solo suman al contador	Nachrichten erhöhen nur den Zähler	As mensagens só aumentam o contador	消息只计入未读数
+{0} без звука	{0} silenced	{0} без звуку	{0} silenciado	{0} stumm	{0} silenciado	{0} 已静音
+на {0} · до {1:HH:mm}	for {0} · until {1:HH:mm}	на {0} · до {1:HH:mm}	durante {0} · hasta las {1:HH:mm}	für {0} · bis {1:HH:mm}	durante {0} · até às {1:HH:mm}	{0} · 至 {1:HH:mm}
+Без звука: {0}	Silence {0}	Без звуку: {0}	Silenciar {0}	{0} stummschalten	Silenciar {0}	静音 {0}
+Некоторые приложения без звука	Some apps are silenced	Деякі застосунки без звуку	Algunas apps están silenciadas	Einige Apps sind stumm	Algumas apps estão silenciadas	部分应用已静音

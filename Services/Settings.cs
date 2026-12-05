@@ -194,6 +194,10 @@ public sealed class Settings
     public int LineAfterNotificationSeconds { get; set; } = 3;
     /// <summary>Notifications only from these programs (parts of their names, e.g. "WhatsApp"); empty = from all.</summary>
     public List<string> NotifyOnlyApps { get; set; } = [];
+    /// <summary>Notifications switched off until then (DateTime.MaxValue: until switched on again); null = on.</summary>
+    public DateTime? NotificationsPausedUntil { get; set; }
+    /// <summary>Programs silenced for a while: name → until when.</summary>
+    public Dictionary<string, DateTime> AppMutedUntil { get; set; } = [];
     /// <summary>Quiet hours: messages only add to the unread count, "22:00" to "08:00"; empty = never quiet.</summary>
     public string QuietFrom { get; set; } = "";
     public string QuietTo { get; set; } = "";

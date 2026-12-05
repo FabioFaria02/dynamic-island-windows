@@ -146,6 +146,7 @@ public partial class MainWindow
         UpdateLiveDots(pick.Id);
         UpdateDiscordPill();
         UpdateSideBar();
+        if (_tickCount % 40 == 0) RefreshMuteButton();   // a silence that ran out: the bell back to normal
         if (_tickCount % 12 == 0) KeepWindowsOsd();
 
         LiveSlot.Visibility = icon != null ? Visibility.Visible : Visibility.Collapsed;

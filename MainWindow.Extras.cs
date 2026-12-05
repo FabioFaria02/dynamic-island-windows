@@ -81,6 +81,7 @@ public partial class MainWindow
     private bool Silenced(string app)
     {
         if (TimeWindows.Between(DateTime.Now.TimeOfDay, _settings.QuietFrom, _settings.QuietTo)) return true;
+        if (NotificationsPaused || AppMuted(app)) return true;
         var only = _settings.NotifyOnlyApps;
         return only.Count > 0 && !only.Any(a => app.Contains(a, StringComparison.OrdinalIgnoreCase));
     }
