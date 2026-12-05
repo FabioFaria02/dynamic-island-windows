@@ -106,7 +106,7 @@ public partial class MainWindow : Window
             if (_mode == Mode.Command) CloseCommandBar();
         };
         Loaded += async (_, _) => await OnLoadedAsync(args);
-        Loaded += (_, _) => { ScheduleTuck(1500); RefreshLineButton(); };   // line mode: shown for a moment at start, then into the line
+        Loaded += (_, _) => { ScheduleTuck(1500); RefreshLineButton(); RefreshMuteButton(); };   // line mode: shown for a moment at start, then into the line
         Closing += (_, _) => Shutdown();
         // Windows is shutting down / the user signs out: close properly instead of being killed
         Application.Current.SessionEnding += (_, _) => { if (!_shutDown) Close(); };

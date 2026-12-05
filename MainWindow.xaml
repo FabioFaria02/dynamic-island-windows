@@ -337,6 +337,9 @@
             </Button>
             <TextBlock x:Name="ExpandedTime" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
             <RadioButton x:Name="TabSettings" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Настройки" Tag="&#xE713;" Checked="Tab_Checked"/>
+            <!-- notifications on / off, for a while or until switched on, and the programs silenced for a while -->
+            <Button x:Name="NotifyMuteButton" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="13" Content="&#xEA8F;"
+                    ToolTip="Уведомления" Click="NotifyMuteButton_Click"/>
             <!-- line mode on / off at once (Ctrl+Alt+L): lit when on -->
             <Button x:Name="LineModeButton" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="13" Content="&#xE738;"
                     ToolTip="Режим линии (Ctrl+Alt+L)" Click="LineModeButton_Click"/>

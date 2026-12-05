@@ -1270,5 +1270,18 @@
  "Выключите — все виджеты пропадут с рабочего стола; включите — вернутся на свои места.": "Switch off: every widget leaves the desktop; switch on: they come back where they were.",
  "ещё {0}": "{0} more",
  "контекст {0:0}%": "context {0:0}%",
- "~{0} мин": "~{0} min"
+ "~{0} мин": "~{0} min",
+ "Уведомления выключены": "Notifications off",
+ "Уведомления выключены до {0:HH:mm}": "Notifications off until {0:HH:mm}",
+ "Включить уведомления": "Turn notifications on",
+ "Выключить уведомления": "Turn notifications off",
+ "на {0}": "for {0}",
+ "пока не включу": "until I turn them on",
+ "{0}: без звука до {1:HH:mm} — включить": "{0}: silent until {1:HH:mm} — unmute",
+ "Уведомления включены": "Notifications on",
+ "Сообщения только увеличивают счётчик": "Messages only add to the count",
+ "{0} без звука": "{0} silenced",
+ "на {0} · до {1:HH:mm}": "for {0} · until {1:HH:mm}",
+ "Без звука: {0}": "Silence {0}",
+ "Некоторые приложения без звука": "Some apps are silenced"
 }
